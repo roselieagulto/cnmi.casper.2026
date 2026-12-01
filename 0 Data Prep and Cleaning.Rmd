@@ -400,7 +400,7 @@ casper <- casper %>%
   )
 ```
 
-## ![](images/clipboard-3954784106.png)Survey weighting
+## Survey weighting
 
 Survey weights adjust the data so that survey results better represent the entire population. The weight is calculated using the total number of households in the sampling frame, the number of households surveyed within each cluster, and the total number of clusters selected.
 

@@ -22,5 +22,5 @@ library(tidyverse)
 ## Load data
 
 ```{r}
-data <- read.csv("")
+data <- readRDS("")
 ```

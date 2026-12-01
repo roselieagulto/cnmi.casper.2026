@@ -1,0 +1,26 @@
+---
+title: "1 Survey Analysis"
+author: "Roselie Agulto"
+date: "2026-12-01"
+output: html_document
+---
+
+# 1 Survey Analysis
+
+The purpose of this file is to tabulate the frequencies for the variables.
+
+## Install and load libraries
+
+```{r}
+# Install packages
+
+
+# Load libraries
+library(tidyverse)
+```
+
+## Load data
+
+```{r}
+data <- read.csv("")
+```

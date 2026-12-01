@@ -1,0 +1,437 @@
+---
+title: "0 Data Prep and Cleaning"
+author: "Roselie Agulto"
+date: "2026-11-30"
+output: html_document
+---
+
+# 0 Data Prep and Cleaning
+
+Before starting, ensure that you are using the correct data set (not the one shown on the example below). Update the code as needed based on the variables from that correct data set.
+
+## Install and load libraries
+
+When starting in R, you will need to install packages that provide additional functions and tools. You only need to install a package once on your computer (unless you update or reinstall R). To use the functions from those packages in an R session, you must load the package using `library()`. Loading the package must be done each time you start a new R session.
+
+```{r}
+# Install packages
+install.packages("tidyverse") # tidyverse includes several key packages like dplyr, tidyr, readr, stringr, forcats, ggplot2, etc. Some of these packages are necessary for data cleaning
+install.packages("lubridate") # This is used to change the data type for dates
+
+# Load libraries
+library(tidyverse)
+library(lubridate) 
+```
+
+## Load data
+
+First, set the working directory, which specifies the file path where R will look for files and save outputs. Once the working directory is set, you do not need to repeatedly copy and paste the full file path. Instead, you can simply reference files within that folder using their file names. See the example below for how to load the raw CSV data. Ensure that you are working with a CSV file instead of Excel, both can be used, but for this example, I am pulling a CSV file, therefore, I am using read.csv.
+
+```{r}
+# Set the working directory
+setwd("C:/Users/roselie.agulto.nsw/OneDrive - State of Hawaii/Shortcuts/DOH ORER Epi - 2026 Roselie Agulto/Projects/CASPER")
+
+# Check the working directory. The output will show if and where you set the working directory
+getwd()
+
+# Load the CSV raw data and name it 
+casperraw_data <- read.csv("R Studio Crash Course/DD_Data/DD_Raw Data/dummydata_cnmicasper2026.csv")
+```
+
+## Rename variables
+
+When you download the raw data, the variable names may be system-generated, abbreviated, or difficult to interpret. Renaming variables allows you to create names that are easier to understand, type, remember, and use during data cleaning and analysis.
+
+```{r}
+casper_rename <- casperraw_data %>%
+  rename(
+      surveyid = "ec5_uuid",
+      created_at = "created_at",
+      uploaded_at = "uploaded_at",
+      created_by = "created_by",
+      title = "title",
+      interview_date = "X2_Rapid_Needs_Assess",
+      cluster = "X3_Cluster",
+      survey_number = "X4_InterviewSurvey_Nu",
+      team = "X5_Team",
+      hh_size = "X7_Q1_Including_yours",
+      hh_lt2yr = "X8_Q2_Number_of_house",
+      hh_2to17yr = "X9_Q2_Number_of_house",
+      hh_18to64yr = "X10_Q2_Number_of_hous",
+      hh_65plus = "X11_Q2_Number_of_hous",
+      language = "X12_Q3_What_languages",
+      language_other_text = "X13_Q3_If_Other_speci",
+      disability = "X14_Q4_Does_anyone_ha",
+      disability_type = "X15_Q4a_If_yes_which_",
+      disability_other_text = "X16_Q4_If_Other_speci",
+      needs = "X17_Q5_Does_anyone_in",
+      evac = "X19_R1_Did_anyone_in_",
+      evac_reason = "X20_R2_If_no_one_in_y",
+      evac_other_text = "X21_R2_If_Other_speci",
+      safety = "X22_R3_Is_your_curren",
+      safety_no = "X23_R3a_If_R3_is_No_w",
+      safety_other_text = "X24_R3_If_Other_speci",
+      mold = "X25_R4_Since_the_typh",
+      mold_current = "X26_R5_If_R4_is_Yes_d",
+      mold_barriers = "X27_R6_What_if_any_ba",
+      mold_other_text = "X28_R6_If_Other_speci",
+      electricity = "X29_R8_Does_your_hous",
+      generator = "X30_R9_Has_your_house",
+      gener_where = "X31_R10_If_R9_is_Yes_",
+      generator_other_text = "X32_R10_If_Other_spec",
+      carbon_monoxide = "X33_R11_Does_your_hou",
+      pests = "X34_R12_Since_the_typ",
+      injured = "X35_R13_Was_anyone_in",
+      medcare = "X36_R14_Since_the_typ",
+      medcare_no = "X37_R14_If_R14_is_No_",
+      medcare_other_text = "X38_R14_If_Other_spec",
+      info = "X39_R15_Since_the_typ",
+      info_other_text = "X40_R15_If_Other_spec",
+      finan = "X41_R16_Has_anyone_in",
+      finan_type = "X42_R16_If_R16_is_Yes",
+      finan_other_text = "X43_R16_If_Other_spec",
+      supplykit = "X45_P1_Does_your_hous",
+      water3days = "X46_P2_Does_your_hous",
+      food3days = "X47_P3_Does_your_hous",
+      prescrmed7 = "X48_P4_Does_your_hous",
+      bup_elec = "X49_P5_If_your_househ",
+      bupelec_other_text = "X50_P5_If_Other_speci",
+      bup_water = "X51_P6_If_your_usual_",
+      prep = "X52_P7_As_a_result_of",
+      prep_type = "X53_P8_If_P7_is_Yes_w",
+      prep_other_text = "X54_P8_If_Other_speci",
+      interest = "X56_I1_Over_the_last_",
+      depressed = "X57_I1_Over_the_last_",
+      nervous = "X58_I2_Over_the_last_",
+      worry = "X59_I2_Over_the_last_",
+      mentalhealth = "X60_I3_During_the_pas",
+      anyreport = "X61_I4_Last_question_"
+  )
+
+# Review the variables that was renamed and check if some were missed
+names(casper_rename)
+```
+
+## Change data types
+
+Changing data types ensures that R interprets each variable correctly, allowing you to perform appropriate calculations, summaries, analyses, and visualizations. For example, numeric variables can be used in mathematical calculations, dates can be analyzed over time, and categorical variables can be summarized and displayed correctly. The most common types will be:
+
+-   Character: Use for free response text or strings
+
+-   Factor: Use for categorical variables
+
+-   Numeric : Use for numbers with or without decimals
+
+-   Integer: Use for whole numbers
+
+-   Date: Use for calendar dates
+
+-   etc.
+
+```{r}
+# An example of a variable that should be changed to the appropriate data type or class
+class(casper_rename$cluster) 
+# As it is, the cluster variable is stored as a character variable. Because language represents categories rather than free text, we should convert it to a factor so R treats it as a categorical variable. Refer to the codebook to identify the appropriate data type for each variable.
+
+################################################################################
+
+# Proceed to changing the data types
+casper_datatype <- casper_rename %>%
+  mutate(
+    
+    # Characters
+    surveyid = as.character(surveyid),
+    created_at = as.character(created_at),
+    uploaded_at = as.character(uploaded_at),
+    created_by = as.character(created_by),
+    title = as.character(title),
+    team = as.character(team),
+    language = as.character(language),
+    language_other_text = as.character(language_other_text),
+    disability_type = as.character(disability_type),
+    disability_other_text = as.character(disability_other_text),
+    needs = as.character(needs),
+    evac_reason = as.character(evac_reason),
+    evac_other_text = as.character(evac_other_text),
+    safety_no = as.character(safety_no),
+    safety_other_text = as.character(safety_other_text),
+    mold_barriers = as.character(mold_barriers),
+    mold_other_text = as.character(mold_other_text),
+    electricity = as.character(electricity),
+    gener_where = as.character(gener_where),
+    generator_other_text = as.character(generator_other_text),
+    pests = as.character(pests),
+    injured = as.character(injured),
+    medcare_no = as.character(medcare_no),
+    medcare_other_text = as.character( medcare_other_text),
+    info = as.character(info),
+    info_other_text = as.character(info_other_text),
+    finan_type = as.character(finan_type),
+    finan_other_text = as.character(finan_other_text),
+    bup_elec = as.character(bup_elec),
+    bupelec_other_text = as.character(bupelec_other_text),
+    bup_water = as.character(bup_water),
+    prep_type = as.character(prep_type),
+    prep_other_text = as.character(prep_other_text),
+    anyreport = as.character(anyreport),
+    
+    # Date
+    interview_date = as.Date(interview_date, format = "%m/%d/%Y"),
+    
+    # Factor
+    cluster = as.factor(cluster),
+    disability = as.factor(disability),
+    evac = as.factor(evac),
+    safety = as.factor(safety),
+    mold = as.factor(mold),
+    mold_current = as.factor(mold_current),
+    generator = as.factor(generator),
+    carbon_monoxide = as.factor(carbon_monoxide),
+    medcare = as.factor(medcare),
+    finan = as.factor(finan),
+    supplykit = as.factor(supplykit),
+    water3days = as.factor(water3days),
+    food3days = as.factor(food3days),
+    prescrmed7 = as.factor(prescrmed7),
+    prep = as.factor(prep),
+    interest = as.factor(interest),
+    depressed = as.factor(depressed),
+    nervous = as.factor(nervous),
+    worry = as.factor(worry),
+
+    # Integer
+    survey_number = as.integer(survey_number),
+    hh_size = as.integer(hh_size),
+    hh_lt2yr = as.integer(hh_lt2yr),
+    hh_2to17yr = as.integer(hh_2to17yr),
+    hh_18to64yr = as.integer(hh_18to64yr),
+    hh_65plus = as.integer(hh_65plus),
+    mentalhealth = as.integer(mentalhealth)
+)
+
+# Just checking to see that the cluster data type did change
+class(casper_datatype$cluster) 
+```
+
+## Create variables from check-all-that apply questions
+
+For all **check-all-that-apply** questions, create a separate variable for each response option. Each new variable should be coded as **"Yes"** if the response option was selected by the respondent and **"No"** if the response option was not selected. This process converts multiple-response questions into individual binary variables that are easier to summarize, analyze, and include in frequency tables.
+
+Some of these variables have already been created for you as examples. Refer to the codebook to identify the remaining response options and create the appropriate variables. You can simply copy and paste the existing code template and modify the variable names and response text as needed for the remaining options. This will save time and help ensure consistency across all derived variables.
+
+```{r}
+# Create the new variables for questions that are check-all-that-apply
+casper_cat <- casper_datatype %>%
+  mutate(
+    
+    # Language: Q3. What languages are used in your household? Check all that apply
+    
+    english = ifelse(grepl("English", language), "Yes", "No"),
+    chamorro = ifelse(grepl("Chamorro", language), "Yes", "No"),
+    carolinian = ifelse(grepl("Carolinian", language), "Yes", "No"),
+    filipino = ifelse(grepl("Filipino/Tagalog", language), "Yes", "No"),
+    language_other = ifelse(grepl("Other", language), "Yes", "No"),
+
+    # Disability Type: Q4. Does anyone have a disability, health condition or           limitation that makes evacuation, obtaining supplies, communication or self        -care   difficult during an emergency?
+
+    disability_seeing = ifelse(grepl("Difficulty seeing", disability_type), "Yes", "No"),
+    disability_hearing = ifelse(grepl("Difficulty hearing", disability_type), "Yes", "No"),
+    disability_walking = ifelse(grepl("Difficulty walking or moving", disability_type), "Yes", "No"),
+    disability_understanding = ifelse(grepl("Difficulty understanding or remembering", disability_type), "Yes", "No"),
+    disability_communicating = ifelse(grepl("Difficulty communicating", disability_type), "Yes", "No"),
+    disability_selfcare = ifelse(grepl("Difficulty with self-care", disability_type), "Yes", "No"),
+    disability_assistance = ifelse(grepl("Requires assistance from another person", disability_type), "Yes", "No"),
+    disability_mobility_aid = ifelse(grepl("Uses wheelchair, walker, cane, or other mobility equipment", disability_type), "Yes", "No"),
+    disability_other = ifelse(grepl("Other", disability_type), "Yes", "No"),
+
+    # Needs: Q5. Does anyone in your household currently require any of the             following on a regular basis? Check all that apply.
+
+    medication = ifelse(grepl("Prescription medication", needs), "Yes", "No"),
+    oxygen = ifelse(grepl("Oxygen", needs), "Yes", "No"),
+    dialysis = ifelse(grepl("Dialysis", needs), "Yes", "No"),
+    elec_med_equip = ifelse(grepl("Electricity-dependent medical equipment", needs), "Yes", "No"),
+    home_health = ifelse(grepl("Home health care", needs), "Yes", "No"),
+    mobility_require = ifelse(grepl("Mobility equipment", needs), "Yes", "No"),
+    needs_other = ifelse(grepl("Other essential medical treatment", needs), "Yes", "No"),
+    needs_none = ifelse(grepl("None", needs), "Yes", "No"),
+  
+    # Evacuation Reason: R2. If no one in your household evacuated before either       typhoon, what were the main reasons? Ask if R1 is "Yes - after a typhoon" or       "No."
+
+    no_evac_order = ifelse(grepl("Did not need to evacuated \\(no evacuation order\\)", evac_reason), "Yes", "No"),
+    not_necess = ifelse(grepl("Did not think evacuation was necessary", evac_reason), "Yes", "No"),
+    no_evac_receive = ifelse(grepl("Did not receive an evacuation warning", evac_reason), "Yes", "No"),
+    notsure_whereevac = ifelse(grepl("Did not know where to go", evac_reason), "Yes", "No"),
+    roads = ifelse(grepl("Roads damaged/impassable", evac_reason), "Yes", "No"),
+    transportation = ifelse(grepl("Transportation was unavailable", evac_reason), "Yes", "No"),
+    care_someone = ifelse(grepl("Needed to care for someone", evac_reason), "Yes", "No"),
+    care_pet = ifelse(grepl("Needed to care for pets/animals", evac_reason), "Yes", "No"),
+    concern_home = ifelse(grepl("Concern about leaving home/property", evac_reason), "Yes", "No"),
+    concern_safety = ifelse(grepl("Concern about safety elsewhere", evac_reason), "Yes", "No"),
+    concern_medical = ifelse(grepl("Concern about meeting medical needs or using medical equipment elsewhere", evac_reason), "Yes", "No"),
+    evac_other = ifelse(grepl("Other", evac_reason), "Yes", "No"),
+    evac_dk = ifelse(grepl("DK", evac_reason), "Yes", "No"),
+    evac_ref = ifelse(grepl("REF", evac_reason), "Yes", "No"),
+  
+   # Safety: R3a. If R3 is No, what makes the home unsafe to live in? Check all        that apply.
+    
+   
+   # Mold barriers: R6. What, if any, barriers to taking action to remove the mold     or musty smell? Check all that apply.
+   
+   
+   # Electricity: R8. Does your household currently have electricity? Check all        that apply; select No only if none apply.
+   
+   
+   # Generator location: R10. If R9 is Yes, where was the generator operated? Check     all that apply.
+   
+   
+   # Pests: R12. Since the typhoons, have you noticed more mosquitoes, rodents or     other pests around your home? Check all that apply; select No only if none apply     .
+   
+   
+   # Injuries: R13. Was anyone in your household injured during the typhoons or        related cleanup or recovery? Check all that apply; select No only if none apply     .
+   
+   
+   # Obtaining medical care: R14. If R14 is No, why was your household unable to       obtain medical care? Check all that apply.
+   
+   
+   # Source of information: R15. Since the typhoons, how has your household            received information about health, recovery, assistance or services? Check all     that apply.
+   
+   
+   # Financial difficulties: R16. If R16 is Yes, what type of financial                difficulties has your household experienced? Check all that apply.
+
+   
+   # Back-up electricity: P5. If your household loses electricity, what backup         arrangements do you have? Check all that apply.
+   
+   
+   # Preparation: prep_type	P8. If P7 is Yes, what has changed? Check all that          apply.
+
+)
+```
+
+## Order factor variables
+
+Ordering factor variables sets the order in which categorical responses appear in tables, graphs, and analyses. This ensures that response options are displayed in a logical order rather than alphabetically.
+
+Some variables have been done for you. Refer to the code book for the remaining variables that need to be done.
+
+```{r}
+casper <- casper %>%
+  mutate(
+    cluster = factor(
+      cluster,
+      levels = paste0("Cluster ", 1:30)
+    ),
+
+    disability = factor(
+      disability,
+      levels = c("Yes", "No", "DK", "REF")
+    ),
+
+    evac = factor(
+      evac,
+      levels = c(
+        "Yes - before a typhoon",
+        "Yes - after a typhoon",
+        "Yes - both before and after a typhoon",
+        "No",
+        "DK",
+        "REF"
+      )
+    ),
+
+    safety = factor(
+      safety,
+      levels = c("Yes", "No", "DK", "REF")
+    ),
+
+    mold = factor(
+      mold,
+      levels = c("Yes", "No", "DK", "REF")
+    ),
+
+    mold_current = factor(
+      mold_current,
+      levels = c("Yes", "No", "DK", "REF")
+    ),
+
+    generator = factor(
+      generator,
+      levels = c("Yes", "No", "DK", "REF")
+    ),
+
+    carbon_monoxide = factor(
+      carbon_monoxide,
+      levels = c("Yes", "No", "DK", "REF")
+    ),
+
+    medcare = factor(
+      medcare,
+      levels = c(
+        "Yes",
+        "No",
+        "No one needed medical care",
+        "DK",
+        "REF"
+      )
+    ),
+
+    finan = factor(
+      finan,
+      levels = c("Yes", "No", "DK", "REF")
+    ),
+
+    supplykit = factor(
+      supplykit,
+      levels = c("Yes", "No", "DK", "REF")
+    ),
+
+    water3days = factor(
+      water3days,
+      levels = c("Yes", "No", "DK", "REF")
+    ),
+
+    food3days = factor(
+      food3days,
+      levels = c("Yes", "No", "DK", "REF")
+    )
+    
+# Write the code for the remaining variables here. 
+      )
+    )
+  )
+```
+
+## Survey weighting
+
+Survey weights adjust the data so that survey results better represent the entire population. The weight is calculated using the total number of households in the sampling frame, the number of households surveyed within each cluster, and the total number of clusters selected.
+
+**Calculation:**
+
+Weight = Total \# of households in sampling frame / (\# of households surveyed in cluster) x (\# of clusters selected)
+
+```{r}
+# Find out how many households are in the sampling frame. Store that number as a value. For the purposes of this example, 15,000 is a made up number.
+total.hh.sample <- 15000
+
+# Number of clusters. This should be 30.
+n_clusters <- length(unique(casper_datatype$cluster)) # Use the latest dataset from the previous step
+
+# Number of completed interviews within each cluster
+casper_cleaned <- casper_datatype %>%
+  add_count(Cluster_Number, name = "completed") %>%
+  
+  # Weight calculation
+  mutate(weight = total.hh.sample / (completed * n_clusters)) 
+
+########### Double Checking work ###############
+length(unique(casper_cleaned$cluster)) # check that completed clusters = 30
+str(casper_import_raw) # Overview of variable names and types
+```
+
+## Save the cleaned dataset
+
+After prepping the data for the next step for analysis, you will need to save the latest dataset you created into a folder.
+
+```{r}
+# Save the data as a CSV
+write.csv(casper_cleaned,"R Studio Crash Course/DD_Data/DD_Modified Data/casper_2026_clean.csv", row.names = FALSE)
+```

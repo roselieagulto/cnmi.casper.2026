@@ -101,7 +101,7 @@ mean_table
 ```{r demog}
 # Household Profile -----------------------------------------------------------------
 # List of categorical variables to summarize
-hh_profile_vars <- c("english","chamorro","carolinian","filipino","disability_seeing","disability_hearing","disability_moving","disability_understanding","disability_communicating","disability_selfcare","disability_assistance","disability_mobility_aid","disability_other","needs_medication","needs_oxygen","needs_dialysis","needs_elec_med_equip","needs_home_health","needs_mobility_equip","needs_other","needs_none")
+hh_profile_vars <- c("english","chamorro","carolinian","filipino","disability_seeing","disability_hearing","disability_moving","disability_understanding","disability_communicating","disability_selfcare","disability_assistance","disability_mobility_aid","disability_other","disability_none","disability_dk","disability_ref","needs_medication","needs_oxygen","needs_dialysis","needs_elec_med_equip","needs_home_health","needs_mobility_equip","needs_other","needs_none")
 
 hh_profile_table <- map(hh_profile_vars, summarize_factor) %>%
   list_rbind()
@@ -113,6 +113,32 @@ recovery_vars <- c("evac","no_evac_order","no_evac_not_necess","no_evac_receive"
 recovery_table <- map(recovery_vars, summarize_factor) %>%
   list_rbind()
 recovery_table
+
+
+
+
+
+
+
+#combine tables into one with each on a different sheet
+# 1. Put your individual summary tables into a named list
+my_sheets <- list(
+  "hh_profile_table"= hh_profile_table,
+  "recovery_table"    = recovery_table
+  #"ID_table" = ID_table,
+  #"Gen_table" = gen_table
+  #, "Lang_table" = lang_table
+  )
+
+# 2. Export them all into one file with different sheets
+write.xlsx(my_sheets, file = "data/CASPER_2026_data_tables.xlsx")
+
+# Export tables ----------------------------------------------------------------
+# saveRDS(srv_design, file = here("data/srv_design.rds"))
+saveRDS(hh_profile_table, file = here("data/hh_profile_table.rds"))
+saveRDS(recovery_table, file = here("data/recovery_table.rds"))
+# saveRDS(ID_table, file = here("data/id_table.rds"))
+# saveRDS(gen_table, file = here("data/gen_table.rds"))
 ```
 
 

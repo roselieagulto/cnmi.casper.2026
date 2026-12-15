@@ -168,7 +168,6 @@ casper_datatype <- casper_rename %>%
     safety_other_text = as.character(safety_other_text),
     mold_barriers = as.character(mold_barriers),
     mold_other_text = as.character(mold_other_text),
-    electricity = as.character(electricity),
     gener_where = as.character(gener_where),
     generator_other_text = as.character(generator_other_text),
     pests = as.character(pests),
@@ -208,6 +207,7 @@ casper_datatype <- casper_rename %>%
     depressed = as.factor(depressed),
     nervous = as.factor(nervous),
     worry = as.factor(worry),
+    electricity = as.factor(electricity),
 
     # Integer
     survey_number = as.integer(survey_number),
@@ -220,7 +220,7 @@ casper_datatype <- casper_rename %>%
 )
 
 # Just checking to see that the cluster data type did change
-class(casper_datatype$cluster) 
+class(casper_datatype$electricity)
 ```
 
 ## Create variables from check-all-that apply questions
@@ -233,8 +233,13 @@ Some of these variables have already been created for you as examples. Refer to 
 # Create the new variables for questions that are check-all-that-apply
 casper_cat <- casper_datatype %>%
   mutate(
-    
-    
+ 
+    # HH age group: Q2: How many household members are in each age group, including     yourself?
+    hh_infant = if_else(hh_lt2yr > 0, "Yes", "No"),
+    hh_kid = if_else(hh_2to17yr > 0, "Yes", "No"),
+    hh_adult = if_else(hh_18to64yr > 0, "Yes", "No"),
+    hh_elder = if_else(hh_65plus > 0, "Yes", "No"),
+
     # Language: Q3. What languages are used in your household? Check all that apply
     
     english = ifelse(grepl("English", language), "Yes", "No"),
@@ -243,80 +248,217 @@ casper_cat <- casper_datatype %>%
     filipino = ifelse(grepl("Filipino/Tagalog", language), "Yes", "No"),
     language_other = ifelse(grepl("Other", language), "Yes", "No"),
 
-    # Disability Type: Q4. Does anyone have a disability, health condition or           limitation that makes evacuation, obtaining supplies, communication or self        -care   difficult during an emergency?
+    # Disability: Q4. Does anyone have a disability, health condition or               limitation that makes evacuation, obtaining supplies, communication or self        -care   difficult during an emergency?
 
     disability_seeing = ifelse(grepl("Difficulty seeing", disability), "Yes", "No"),
     disability_hearing = ifelse(grepl("Difficulty hearing", disability), "Yes", "No"),
-    disability_walking = ifelse(grepl("Difficulty walking or moving", disability), "Yes", "No"),
+    disability_moving = ifelse(grepl("Difficulty walking or moving", disability), "Yes", "No"),
     disability_understanding = ifelse(grepl("Difficulty understanding or remembering", disability), "Yes", "No"),
     disability_communicating = ifelse(grepl("Difficulty communicating", disability), "Yes", "No"),
     disability_selfcare = ifelse(grepl("Difficulty with self-care", disability), "Yes", "No"),
     disability_assistance = ifelse(grepl("Requires assistance from another person", disability), "Yes", "No"),
     disability_mobility_aid = ifelse(grepl("Uses wheelchair, walker, cane, or other mobility equipment", disability), "Yes", "No"),
     disability_other = ifelse(grepl("Other", disability), "Yes", "No"),
+    disability_none = ifelse(grepl("None of the above", disability), "Yes", "No"),
+    disability_dk = ifelse(grepl("DK", disability), "Yes", "No"),
+    disability_ref = ifelse(grepl("REF", disability), "Yes", "No"),
 
-    # Needs: Q5. Does anyone in your household currently require any of the             following on a regular basis? Check all that apply.
+    # needs: Q5. Does anyone in your household currently require any of the            following on a regular basis? Check all that apply.
 
-    medication = ifelse(grepl("Prescription medication", needs), "Yes", "No"),
-    oxygen = ifelse(grepl("Oxygen", needs), "Yes", "No"),
-    dialysis = ifelse(grepl("Dialysis", needs), "Yes", "No"),
-    elec_med_equip = ifelse(grepl("Electricity-dependent medical equipment", needs), "Yes", "No"),
-    home_health = ifelse(grepl("Home health care", needs), "Yes", "No"),
-    mobility_require = ifelse(grepl("Mobility equipment", needs), "Yes", "No"),
+    needs_medication = ifelse(grepl("Prescription medication", needs), "Yes", "No"),
+    needs_oxygen = ifelse(grepl("Oxygen", needs), "Yes", "No"),
+    needs_dialysis = ifelse(grepl("Dialysis", needs), "Yes", "No"),
+    needs_elec_med_equip = ifelse(grepl("Electricity-dependent medical equipment", needs), "Yes", "No"),
+    needs_home_health = ifelse(grepl("Home health care", needs), "Yes", "No"),
+    needs_mobility_equip = ifelse(grepl("Mobility equipment", needs), "Yes", "No"),
     needs_other = ifelse(grepl("Other essential medical treatment", needs), "Yes", "No"),
     needs_none = ifelse(grepl("None", needs), "Yes", "No"),
   
-    # Evacuation Reason: R2. If no one in your household evacuated before either       typhoon, what were the main reasons? Ask if R1 is "Yes - after a typhoon" or       "No."
+    # evac_reason: R2. If no one in your household evacuated before either             typhoon, what were the main reasons? Ask if R1 is "Yes - after a typhoon" or       "No."
 
     no_evac_order = ifelse(grepl("Did not need to evacuated \\(no evacuation order\\)", evac_reason), "Yes", "No"),
-    not_necess = ifelse(grepl("Did not think evacuation was necessary", evac_reason), "Yes", "No"),
+    no_evac_not_necess = ifelse(grepl("Did not think evacuation was necessary", evac_reason), "Yes", "No"),
     no_evac_receive = ifelse(grepl("Did not receive an evacuation warning", evac_reason), "Yes", "No"),
-    notsure_whereevac = ifelse(grepl("Did not know where to go", evac_reason), "Yes", "No"),
-    roads = ifelse(grepl("Roads damaged/impassable", evac_reason), "Yes", "No"),
-    transportation = ifelse(grepl("Transportation was unavailable", evac_reason), "Yes", "No"),
-    care_someone = ifelse(grepl("Needed to care for someone", evac_reason), "Yes", "No"),
-    care_pet = ifelse(grepl("Needed to care for pets/animals", evac_reason), "Yes", "No"),
-    concern_home = ifelse(grepl("Concern about leaving home/property", evac_reason), "Yes", "No"),
-    concern_safety = ifelse(grepl("Concern about safety elsewhere", evac_reason), "Yes", "No"),
+    no_evac_notsure_togo = ifelse(grepl("Did not know where to go", evac_reason), "Yes", "No"),
+    no_evac_roads_damaged = ifelse(grepl("Roads damaged/impassable", evac_reason), "Yes", "No"),
+    no_evac_transportation = ifelse(grepl("Transportation was unavailable", evac_reason), "Yes", "No"),
+    no_evac_tocare_someone = ifelse(grepl("Needed to care for someone", evac_reason), "Yes", "No"),
+    no_evac_care_pet = ifelse(grepl("Needed to care for pets/animals", evac_reason), "Yes", "No"),
+    no_evac_concern_home = ifelse(grepl("Concern about leaving home/property", evac_reason), "Yes", "No"),
+    no_evac_concern_safety = ifelse(grepl("Concern about safety elsewhere", evac_reason), "Yes", "No"),
     concern_medical = ifelse(grepl("Concern about meeting medical needs or using medical equipment elsewhere", evac_reason), "Yes", "No"),
     evac_other = ifelse(grepl("Other", evac_reason), "Yes", "No"),
-    evac_dk = ifelse(grepl("DK", evac_reason), "Yes", "No"),
-    evac_ref = ifelse(grepl("REF", evac_reason), "Yes", "No"),
+    evac_no_dk = ifelse(grepl("DK", evac_reason), "Yes", "No"),
+    evac_no_ref = ifelse(grepl("REF", evac_reason), "Yes", "No"),
+    evac_no_notapplicable = ifelse(grepl("Not applicable", evac_reason), "Yes", "No"),
   
-   # Safety: R3a. If R3 is No, what makes the home unsafe to live in? Check all that apply.
-
+   # Safety: R3: Since the typhoons, do any of the following make your home unsafe     to live in? Check all that apply
+   unsafe_struct_damage = ifelse(grepl("Prescription medication", safety), "Yes", "No"),
+    unsafe_roof_damage = ifelse(grepl("Roof damage", safety), "Yes", "No"),
+    unsafe_flooding_damage = ifelse(grepl("Flooding/water damage", safety), "Yes", "No"),
+    unsafe_mold = ifelse(grepl("Mold/moisture", safety), "Yes", "No"),
+    unsafe_electrical_hazards = ifelse(grepl("Electrical hazards", safety), "Yes", "No"),
+    unsafe_debris = ifelse(grepl("Debris", safety), "Yes", "No"),
+    unsafe_no_reliable_water_supply = ifelse(grepl("No reliable water supply", safety), "Yes", "No"),
+    unsafe_no_funct_toilet_sanitation = ifelse(grepl("No functioning toilet or sanitation system", safety), "Yes", "No"),   
+   unsafe_other = ifelse(grepl("Other", safety), "Yes", "No"),
+   unsafe_none = ifelse(grepl("None, home is safe to live in", safety), "Yes", "No"),
+   unsafe_dk = ifelse(grepl("DK", safety), "Yes", "No"),   
+   unsafe_ref = ifelse(grepl("REF", safety), "Yes", "No"),
     
    
-   # Mold barriers: R6. What, if any, barriers to taking action to remove the mold     or musty smell? Check all that apply.
+   # mold_barriers: R4b. If R4 is yes, what if anything made it difficult for your     household to clean up mold or get rid of a musty smell in your home? 
+    mold_money = ifelse(grepl("Money/cost", mold_barriers), "Yes", "No"),
+    mold_no_ppe = ifelse(grepl("Do not have PPE (boots, gloves, mask)", mold_barriers), "Yes", "No"),
+    mold_no_cleaning_supplies = ifelse(grepl("No cleaning supplies", mold_barriers), "Yes", "No"),
+    mold_physically_unable = ifelse(grepl("Physically unable", mold_barriers), "Yes", "No"),
+    mold_allergies = ifelse(grepl("Allergies", mold_barriers), "Yes", "No"),
+    mold_dont_know_how = ifelse(grepl("Don't know how", mold_barriers), "Yes", "No"), 
+    mold_time = ifelse(grepl("Time", mold_barriers), "Yes", "No"),
+    mold_no_difficulties = ifelse(grepl("No difficulties", mold_barriers), "Yes", "No"),
+    mold_other = ifelse(grepl("Other", mold_barriers), "Yes", "No"), 
+    mold_dk =  ifelse(grepl("DK", mold_barriers), "Yes", "No"), 
+    mold_ref =  ifelse(grepl("REF", mold_barriers), "Yes", "No"), 
    
    
-   # Electricity: R8. Does your household currently have electricity? Check all        that apply; select No only if none apply.
+   # Electricity: R5. Does your household currently have electricity? Check all        that apply; select No only if none apply.
+    currentelec_utility = ifelse(grepl("Yes — utility power", electricity), "Yes", "No"),
+    
+    currentelec_utilitybutoutage = ifelse(grepl("Yes — utility power, but with frequent outages", electricity), "Yes", "No"),
+    
+    currentelec_generator = ifelse(grepl("Yes — generator", electricity), "Yes", "No"),
+    
+    currentelec_solarbattery = ifelse(grepl("Yes — solar/battery system", electricity), "Yes", "No"),
+    
+    currentelec_otherbackup = ifelse(grepl("Yes — other backup system", electricity), "Yes", "No"),
+    
+    currentelec_no = ifelse(grepl("No", electricity), "Yes", "No"),
+    
+    currentelec_dk = ifelse(grepl("DK", electricity), "Yes", "No"),
+    
+    currentelec_ref = ifelse(grepl("REF", electricity), "Yes", "No"),
    
    
-   # Generator location: R10. If R9 is Yes, where was the generator operated? Check     all that apply.
+    # Generator location: R6a. If R6 is Yes, where was the generator operated? Check     all that apply.
+    generator_where_outside20ft = ifelse(grepl("Outside, 20 feet or more from the house", gener_where), "Yes", "No"),
+    generator_where_outsidelessthan20ft = ifelse(grepl("Outside, less than 20 feet from the house", gener_where), "Yes", "No"),
+    generator_where_outsidewindow = ifelse(grepl("Outside, near a window, door, or vent that opens", gener_where), "Yes", "No"),
+    generator_where_garage = ifelse(grepl("Garage, carport, or other enclosed or partly enclosed area", gener_where), "Yes", "No"),
+    generator__where_inside = ifelse(grepl("Inside the home", gener_where), "Yes", "No"),
+    generator_where_other = ifelse(grepl("Other:", gener_where), "Yes", "No"),
+    generator_where_dk = ifelse(grepl("DK", gener_where), "Yes", "No"),
+    generator_where_ref = ifelse(grepl("REF", gener_where), "Yes", "No"),  
    
    
-   # Pests: R12. Since the typhoons, have you noticed more mosquitoes, rodents or     other pests around your home? Check all that apply; select No only if none apply     .
+    # Pests: R8. Since the typhons, have you noticed more of any of the following in or around your home? Check all that apply.
+    
+    pests_mosquitoes = ifelse(grepl("Yes - Mosquitoes", pests), "Yes", "No"),
+    pests_rodents = ifelse(grepl("Yes - Rodents", pests), "Yes", "No"),
+    pests_dogs = ifelse(grepl("Yes - Stray or roaming dogs", pests), "Yes", "No"),
+    pests_other = ifelse(grepl("Yes - Other pests (e.g files, cockroaches)", pests), "Yes", "No"),
+    pests_no = ifelse(grepl("No increase", pests), "Yes", "No"),
+    pests_dk = ifelse(grepl("DK", pests), "Yes", "No"),
+    pests_ref = ifelse(grepl("REF", pests), "Yes", "No"),
+    
    
    
-   # Injuries: R13. Was anyone in your household injured during the typhoons or        related cleanup or recovery? Check all that apply; select No only if none apply     .
+    # injured: R9. Was anyone in your household injured during the typhoons or during typhoon-related cleanup or recovery? Check all that apply.
+    
+    injured_typhoon = ifelse(grepl("Yes - During the typhoons", injured), "Yes", "No"),
+    injured_recovery = ifelse(grepl("Yes - During cleanup/recovery", injured), "Yes", "No"),
+    injured_no = ifelse(grepl("No", injured), "Yes", "No"),
+    injured_dk = ifelse(grepl("DK", injured), "Yes", "No"),
+    injured_ref = ifelse(grepl("REF", injured), "Yes", "No"),
    
    
-   # Obtaining medical care: R14. If R14 is No, why was your household unable to       obtain medical care? Check all that apply.
+    # medcare_no: R10a. If R10 is No, why was your household unable to obtain medical care? Check all that apply.
+    
+    medcare_no_closed = ifelse(grepl("Facility closed/unavailable", medcare_no), "Yes", "No"),
+    medcare_no_transportation = ifelse(grepl("Transportation unavailable", medcare_no), "Yes", "No"),
+    medcare_no_cost = ifelse(grepl("Cost", medcare_no), "Yes", "No"),
+    medcare_no_appointment = ifelse(grepl("No appointment available", medcare_no), "Yes", "No"),
+    medcare_no_medication = ifelse(grepl("Medication unavailable", medcare_no), "Yes", "No"),
+    medcare_no_wheretogo = ifelse(grepl("Did not know where to go", medcare_no), "Yes", "No"),
+    medcare_no_fear = ifelse(grepl("Fear/concern", medcare_no), "Yes", "No"),
+    medcare_no_other = ifelse(grepl("Other:", medcare_no), "Yes", "No"),
+    medcare_no_dk = ifelse(grepl("DK", medcare_no), "Yes", "No"),
+    medcare_no_ref = ifelse(grepl("REF", medcare_no), "Yes", "No"),
    
    
-   # Source of information: R15. Since the typhoons, how has your household            received information about health, recovery, assistance or services? Check all     that apply.
+    # info: R11. Since the typhoons, how has your household received information about health, recovery, assistance, or available services? Check all that apply.
+    
+    info_chcc = ifelse(grepl("CHCC/Public Health", info), "Yes", "No"),
+    info_cnmi = ifelse(grepl("CNMI government/Emergency Management", info), "Yes", "No"),
+    info_radio = ifelse(grepl("Radio", info), "Yes", "No"),
+    info_text = ifelse(grepl("Text message", info), "Yes", "No"),
+    info_whatsapp = ifelse(grepl("WhatsApp", info), "Yes", "No"),
+    info_facebook = ifelse(grepl("Facebook/social media", info), "Yes", "No"),
+    info_television = ifelse(grepl("Television", info), "Yes", "No"),
+    info_websites = ifelse(grepl("Websites/internet (not social media)", info), "Yes", "No"),
+    info_family = ifelse(grepl("Family/friends", info), "Yes", "No"),
+    info_church = ifelse(grepl("Church/community organization", info), "Yes", "No"),
+    info_door = ifelse(grepl("Door-to-door/community outreach", info), "Yes", "No"),
+    info_other = ifelse(grepl("Other:", info), "Yes", "No"),
+    info_limited = ifelse(grepl("Did not receive information due to limited cell service adn/or internet", info), "Yes", "No"),
+    info_no = ifelse(grepl("None", info), "Yes", "No"),
+    info_dk = ifelse(grepl("DK", info), "Yes", "No"),
+    info_ref = ifelse(grepl("REF", info), "Yes", "No"),
    
    
-   # Financial difficulties: R16. If R16 is Yes, what type of financial                difficulties has your household experienced? Check all that apply.
-
+   # finan_type: R12a. If R12 is Yes, what type of financial difficulties has your household experienced? Check all that apply.
+    finantype_lost_a_job = ifelse(grepl("Lost a job", finan_type), "Yes", "No"),
+    finantype_lost_income = ifelse(grepl("Lost income or had work hours reduced", finan_type), "Yes", "No"),
+    finantype_diff_paying_basic_needs = ifelse(grepl("Difficulty paying for basic needs (food, medication, transportation, or utilities)", finan_type), "Yes", "No"),
+    finantype_diff_paying_house_repairs = ifelse(grepl("Difficulty paying for housing repairs or replacing damaged belongings", finan_type), "Yes", "No"),
+    finantype_other = ifelse(grepl("Other", finan_type), "Yes", "No"),
+    finantype_dk = ifelse(grepl("DK", finan_type), "Yes", "No"),
+    finantype_ref = ifelse(grepl("REF", finan_type), "Yes", "No"),
    
    # Back-up electricity: P5. If your household loses electricity, what backup         arrangements do you have? Check all that apply.
-   
-   
-   # Preparation: prep_type	P8. If P7 is Yes, what has changed? Check all that          apply.
+    backupelec_generator = ifelse(grepl("Generator", bup_elec), "Yes", "No"),
+      
+    backupelec_solarbattery = ifelse(grepl("Solar/battery system", bup_elec), "Yes", "No"),
+      
+    backupelec_batterybackup = ifelse(grepl("Battery backup", bup_elec), "Yes", "No"),
+      
+    backupelec_cooler = ifelse(grepl("Cooler/alternative storage", bup_elec), "Yes", "No"),
+      
+    backupelec_other = ifelse(grepl("Other", bup_elec), "Yes", "No"),
+      
+    backupelec_none = ifelse(grepl("None", bup_elec), "Yes", "No"),
+      
+    backupelec_na = ifelse(grepl("Not Applicable", bup_elec), "Yes", "No"),
+      
+    backupelec_dk = ifelse(grepl("DK", bup_elec), "Yes", "No"),
+    
+    backupelec_ref = ifelse(grepl("REF", bup_elec), "Yes", "No"),   
+       
+   # Lessons Learned from Typhoons: P7 Because of your experience with the typhoons     , has you household done any of the following to prepare for future emergencies     ? Check all that apply
 
-)
+    experience_morewater = ifelse(grepl("Stores more drinking water", prep), "Yes", "No"),
+    
+    experience_morefood = ifelse(grepl("Stores more food", prep), "Yes", "No"),
+    
+    experience_moremeds = ifelse(grepl("Keeps more medication available", prep), "Yes", "No"),
+    
+    experience_evacplan = ifelse(grepl("Made or updated evacuation plan, including deciding where to go", prep), "Yes", "No"),
+    
+    experience_obtainedbackup = ifelse(grepl("Obtained generator/backup power", prep), "Yes", "No"),
+    
+    experience_contact = ifelse(grepl("Madea a plan for how household members will contact each other during emergency", prep), "Yes", "No"),
+    
+    experience_improvedhome = ifelse(grepl("Imporved home protection/repairs", prep), "Yes", "No"),
+    
+    experience_supplykit = ifelse(grepl("Put together an emergency supply kit (for example, flashlight, batteries, first aid)", prep), "Yes", "No"),
+    
+    experience_other = ifelse(grepl("Other", prep), "Yes", "No"),
+    
+    experience_nochanges = ifelse(grepl("Have not made any changes", prep), "Yes", "No"),
+    
+    experience_dk = ifelse(grepl("DK", prep), "Yes", "No"),
+    
+  experience_ref = ifelse(grepl("REF", prep), "Yes", "No"))
+
 ```
 
 ## Order factor variables
@@ -418,9 +560,6 @@ casper_factor <- casper_factor %>%
                  "Use another water source, such as a well or rainwater catchment, and treat the water before drinking it",
                  "DK",
                  "REF"))
-    
-# Write the code for the remaining variables here. 
-      )
 
 ```
 

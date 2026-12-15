@@ -12,8 +12,12 @@ knitr::opts_chunk$set(
   message = FALSE
 )
 
+<<<<<<< HEAD
 #xxx
 #helloworld
+=======
+#xxx Hi Jamie
+>>>>>>> 0f520bf9dae545cb8ed91e2f8dce49fe5f71950d
 ```
 
 # 1 Survey Analysis

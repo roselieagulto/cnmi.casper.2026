@@ -17,10 +17,12 @@ When starting in R, you will need to install packages that provide additional fu
 # Install packages
 install.packages("tidyverse") # tidyverse includes several key packages like dplyr, tidyr, readr, stringr, forcats, ggplot2, etc. Some of these packages are necessary for data cleaning
 install.packages("lubridate") # This is used to change the data type for dates
+install.packages("readr")#to import csv data
 
 # Load libraries
 library(tidyverse)
 library(lubridate) 
+library(readr)
 ```
 
 ## Load data
@@ -35,7 +37,12 @@ setwd("C:/Users/roselie.agulto.nsw/OneDrive - State of Hawaii/Shortcuts/DOH ORER
 getwd()
 
 # Load the CSV raw data and name it 
-casperraw_data <- read.csv("R Studio Crash Course/DD_Data/DD_Raw Data/dummydata_cnmicasper2026.csv")
+casperraw_data <- read_csv("rawdata/form-1__rapid-needs-assessment-cnmi-post-typhoon-recover.csv")
+
+
+# Define total hh in sampling frame
+total.hh.sample <- 18280 # Number of households in this year's sampling frame (total HH Saipan, Rota, Tinian combined)
+
 ```
 
 ## Rename variables

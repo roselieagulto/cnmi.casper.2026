@@ -4,23 +4,118 @@ author: "Roselie Agulto"
 date: "2026-12-01"
 output: html_document
 ---
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  error = FALSE,
+  warning = FALSE,
+  message = FALSE
+)
+```
 
 # 1 Survey Analysis
 
 The purpose of this file is to tabulate the frequencies for the variables.
 
-## Install and load libraries
-
 ```{r}
 # Install packages
 
-
 # Load libraries
+library(here)
+library(openxlsx)
+library(srvyr)
 library(tidyverse)
-```
 
-## Load data
+```
 
 ```{r}
-data <- readRDS("")
+# Load data
+casper_2026 <- readRDS(here("data/casper_2026_weighted.rds"))
+
+# Convert to srvyr design
+srv_design <- as_survey_design(casper_2026,
+                               ids = cluster,
+                               weights = weight)
 ```
+
+## Functions for creating tables
+
+```{r}
+# Function for getting summaries of factors
+# NOTE: Can only accept 1 variable at a time
+summarize_factor <- function(var_name) {
+  
+  # TODO: Consider keeping NA's, why are we removing?
+  a <- srv_design %>%
+    # .data[[demo_vars]] tells R to look in the data for a column name, in this case, from the list demo_vars and drops missing
+    filter(!is.na(.data[[var_name]]))
+  
+  # Break if all data are NA
+  if(nrow(a)==0) return(NULL)
+  
+  a %>%
+    # grouping by values in each variable
+    group_by(.data[[var_name]]) %>%
+    summarize(
+      # count of responses for each variable
+      Frequency = n(),
+      Estimated_HH = round(survey_total(vartype = "var"), 0),
+      # Calculates the weighted percentage of the population that falls into this category
+      # The vartype = "ci" tells R to automatically calculate the 95% CIs
+      Percent = round(survey_mean(vartype = c("ci", "se"), na.rm = TRUE) * 100, 2)) %>%
+    # lists var_names in a column called category
+    mutate(Variable = var_name, Category = .data[[var_name]]) %>%
+    select(Variable, Category, Frequency, Estimated_HH, Percent, Percent_low, Percent_upp, Percent_se)
+}
+
+# Function for getting summaries of numerics
+summarize_numeric <- function(var_name) {
+  median_results <- srv_design %>%
+    summarize(
+      median = survey_quantile(.data[[var_name]], quantiles = 0.5, na.rm = TRUE, vartype = "ci")
+    )
+  
+  tibble(
+    Variable = var_name,
+    median = median_results$median_q50 ,
+    median_LCI = median_results$median_q50_low ,
+    median_UCI = median_results$median_q50_upp,
+  )
+}
+```
+
+## Tables
+
+```{r tables}
+# Tables -----------------------------------------------------------------------
+# Means
+numeric_vars <- c("hh_size")
+
+mean_table <- map(numeric_vars, summarize_numeric) %>%
+  list_rbind()
+mean_table
+
+
+```
+
+```{r demog}
+# Household Profile -----------------------------------------------------------------
+# List of categorical variables to summarize
+hh_profile_vars <- c("english","chamorro","carolinian","filipino","disability_seeing","disability_hearing","disability_walking","disability_understanding","disability_communicating","disability_selfcare","disability_assistance","disability_mobility_aid","disability_other","medication","oxygen","dialysis","elec_med_equip","home_health","mobility_require","needs_other","needs_none")
+
+hh_profile_table <- map(hh_profile_vars, summarize_factor) %>%
+  list_rbind()
+hh_profile_table
+
+# Recovery questions
+recovery_vars <- c("evac","no_evac_order","not_necess","no_evac_receive","notsure_whereevac","roads","transportation","care_someone","care_pet","concern_home","concern_safety","concern_medical","evac_other","evac_dk","evac_ref")
+
+recovery_table <- map(recovery_vars, summarize_factor) %>%
+  list_rbind()
+recovery_table
+```
+
+
+
+
+

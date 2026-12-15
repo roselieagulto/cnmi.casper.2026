@@ -286,11 +286,11 @@ casper_cat <- casper_datatype %>%
     no_evac_care_pet = ifelse(grepl("Needed to care for pets/animals", evac_reason), "Yes", "No"),
     no_evac_concern_home = ifelse(grepl("Concern about leaving home/property", evac_reason), "Yes", "No"),
     no_evac_concern_safety = ifelse(grepl("Concern about safety elsewhere", evac_reason), "Yes", "No"),
-    concern_medical = ifelse(grepl("Concern about meeting medical needs or using medical equipment elsewhere", evac_reason), "Yes", "No"),
-    evac_other = ifelse(grepl("Other", evac_reason), "Yes", "No"),
-    evac_no_dk = ifelse(grepl("DK", evac_reason), "Yes", "No"),
-    evac_no_ref = ifelse(grepl("REF", evac_reason), "Yes", "No"),
-    evac_no_notapplicable = ifelse(grepl("Not applicable", evac_reason), "Yes", "No"),
+    no_evac_concern_medical = ifelse(grepl("Concern about meeting medical needs or using medical equipment elsewhere", evac_reason), "Yes", "No"),
+    no_evac_other = ifelse(grepl("Other", evac_reason), "Yes", "No"),
+    no_evac_dk = ifelse(grepl("DK", evac_reason), "Yes", "No"),
+    no_evac_ref = ifelse(grepl("REF", evac_reason), "Yes", "No"),
+    no_evac_notapplicable = ifelse(grepl("Not applicable", evac_reason), "Yes", "No"),
   
    # Safety: R3: Since the typhoons, do any of the following make your home unsafe     to live in? Check all that apply
    unsafe_struct_damage = ifelse(grepl("Prescription medication", safety), "Yes", "No"),
@@ -484,9 +484,11 @@ casper_factor <- casper_cat %>%
 
 # Custom factor variables with unique responses
 casper_factor <- casper_factor %>%
-  mutate(cluster = factor(
+  mutate(
+    cluster = factor(
       cluster,
-      levels = paste0("Cluster ", 1:30)),
+      levels = paste0("Cluster ", 1:30)
+    ),
 
     evac = factor(
       evac,
@@ -557,7 +559,7 @@ casper_factor <- casper_factor %>%
                  "Buy bottled water or refill containers",
                  "Use another water source, such as a well or rainwater catchment, and treat the water before drinking it",
                  "DK",
-                 "REF")))
+                 "REF"))
 
 ```
 

@@ -30,18 +30,12 @@ library(readr)
 First, set the working directory, which specifies the file path where R will look for files and save outputs. Once the working directory is set, you do not need to repeatedly copy and paste the full file path. Instead, you can simply reference files within that folder using their file names. See the example below for how to load the raw CSV data. Ensure that you are working with a CSV file instead of Excel, both can be used, but for this example, I am pulling a CSV file, therefore, I am using read.csv.
 
 ```{r}
-# Set the working directory
-setwd("C:/Users/roselie.agulto.nsw/OneDrive - State of Hawaii/Shortcuts/DOH ORER Epi - 2026 Roselie Agulto/Projects/CASPER")
-
-# Check the working directory. The output will show if and where you set the working directory
-getwd()
-
 # Load the CSV raw data and name it 
 casperraw_data <- read_csv("rawdata/form-1__rapid-needs-assessment-cnmi-post-typhoon-recover.csv")
 
 
-# Define total hh in sampling frame
-total.hh.sample <- 18280 # Number of households in this year's sampling frame (total HH Saipan, Rota, Tinian combined)
+# Define total hh in sampling frame (used for analysis)
+total.hh.sample <- 18280 # Number of households in this year's sampling frame (total HH Saipan, Rota,Tinian combined - comes from Census)
 
 ```
 
@@ -50,70 +44,68 @@ total.hh.sample <- 18280 # Number of households in this year's sampling frame (t
 When you download the raw data, the variable names may be system-generated, abbreviated, or difficult to interpret. Renaming variables allows you to create names that are easier to understand, type, remember, and use during data cleaning and analysis.
 
 ```{r}
-casper_rename <- casperraw_data %>%
+colnames(casperraw_data) #to look at variable names
+
+casper_rename <- casperraw_data %>% 
   rename(
-      surveyid = "ec5_uuid",
-      created_at = "created_at",
-      uploaded_at = "uploaded_at",
-      created_by = "created_by",
-      title = "title",
-      interview_date = "X2_Rapid_Needs_Assess",
-      cluster = "X3_Cluster",
-      survey_number = "X4_InterviewSurvey_Nu",
-      team = "X5_Team",
-      hh_size = "X7_Q1_Including_yours",
-      hh_lt2yr = "X8_Q2_Number_of_house",
-      hh_2to17yr = "X9_Q2_Number_of_house",
-      hh_18to64yr = "X10_Q2_Number_of_hous",
-      hh_65plus = "X11_Q2_Number_of_hous",
-      language = "X12_Q3_What_languages",
-      language_other_text = "X13_Q3_If_Other_speci",
-      disability = "X14_Q4_Does_anyone_ha",
-      disability_type = "X15_Q4a_If_yes_which_",
-      disability_other_text = "X16_Q4_If_Other_speci",
-      needs = "X17_Q5_Does_anyone_in",
-      evac = "X19_R1_Did_anyone_in_",
-      evac_reason = "X20_R2_If_no_one_in_y",
-      evac_other_text = "X21_R2_If_Other_speci",
-      safety = "X22_R3_Is_your_curren",
-      safety_no = "X23_R3a_If_R3_is_No_w",
-      safety_other_text = "X24_R3_If_Other_speci",
-      mold = "X25_R4_Since_the_typh",
-      mold_current = "X26_R5_If_R4_is_Yes_d",
-      mold_barriers = "X27_R6_What_if_any_ba",
-      mold_other_text = "X28_R6_If_Other_speci",
-      electricity = "X29_R8_Does_your_hous",
-      generator = "X30_R9_Has_your_house",
-      gener_where = "X31_R10_If_R9_is_Yes_",
-      generator_other_text = "X32_R10_If_Other_spec",
-      carbon_monoxide = "X33_R11_Does_your_hou",
-      pests = "X34_R12_Since_the_typ",
-      injured = "X35_R13_Was_anyone_in",
-      medcare = "X36_R14_Since_the_typ",
-      medcare_no = "X37_R14_If_R14_is_No_",
-      medcare_other_text = "X38_R14_If_Other_spec",
-      info = "X39_R15_Since_the_typ",
-      info_other_text = "X40_R15_If_Other_spec",
-      finan = "X41_R16_Has_anyone_in",
-      finan_type = "X42_R16_If_R16_is_Yes",
-      finan_other_text = "X43_R16_If_Other_spec",
-      supplykit = "X45_P1_Does_your_hous",
-      water3days = "X46_P2_Does_your_hous",
-      food3days = "X47_P3_Does_your_hous",
-      prescrmed7 = "X48_P4_Does_your_hous",
-      bup_elec = "X49_P5_If_your_househ",
-      bupelec_other_text = "X50_P5_If_Other_speci",
-      bup_water = "X51_P6_If_your_usual_",
-      prep = "X52_P7_As_a_result_of",
-      prep_type = "X53_P8_If_P7_is_Yes_w",
-      prep_other_text = "X54_P8_If_Other_speci",
-      interest = "X56_I1_Over_the_last_",
-      depressed = "X57_I1_Over_the_last_",
-      nervous = "X58_I2_Over_the_last_",
-      worry = "X59_I2_Over_the_last_",
-      mentalhealth = "X60_I3_During_the_pas",
-      anyreport = "X61_I4_Last_question_"
-  )
+surveyid	="ec5_uuid",
+created_at	="created_at",
+uploaded_at	="uploaded_at",
+title	="title",
+interview_date	="2_Rapid_Needs_Assess",
+cluster	="3_Cluster",
+survey_number	="4_Survey_Number",
+team	="5_Team_surveyor_name",
+hh_size	="7_Q1_How_many_people",
+hh_lt2yr	="8_Less_than_2_years_",
+hh_2to17yr	="9_217_years_old",
+hh_18to64yr	="10_1864_years_old",
+hh_65plus	="11_65_years_or_older",
+language	="12_Q3_What_languages",
+language_other_text	="13_If_Other_please_s",
+disability	="14_Q4_Does_anyone_in",
+disability_other_text	="15_If_Other_please_s",
+needs	="16_Q5_Does_anyone_in",
+evac	="17_R1_Did_anyone_in_",
+evac_reason	="18_R2_If_anyone_in_y",
+evac_other_text	="19_If_Other_please_s",
+safety	="20_R3_Since_the_typh",
+safety_other_text	="21_If_Other_please_s",
+mold	="22_R4_Since_the_typh",
+mold_current	="23_R4a_Does_your_hom",
+mold_barriers	="24_R4b_What_if_anyth",
+mold_other_text	="25_If_Other_please_s",
+electricity	="26_R5_Does_your_hous",
+generator	="27_R6_Has_your_house",
+gener_where	="28_R6a_Where_was_the",
+generator_other_text	="29_If_Other_please_s",
+carbon_monoxide	="30_R7_Does_your_hous",
+pests	="31_R8_Since_the_typh",
+injured	="32_R9_Was_anyone_in_",
+medcare	="33_R10_Since_the_typ",
+medcare_no	="34_R10a_Why_was_your",
+medcare_other_text	="35_If_Other_please_s",
+info	="36_R11_Since_the_typ",
+info_other_text	="37_If_Other_please_s",
+finan	="38_R12_Has_anyone_in",
+finan_type	="39_R12a_What_type_of",
+finan_other_text	="40_If_Other_please_s",
+supplykit	="41_P1_Does_your_hous",
+water3days	="42_P2_If_your_water_",
+food3days	="43_P3_About_how_many",
+prescrmed7	="44_P4_Does_your_hous",
+bup_elec	="45_P5_If_your_househ",
+bupelec_other_text	="46_If_Other_please_s",
+bup_water	="47_P6_If_your_normal",
+prep	="48_P7_Because_of_you",
+prep_other_text	="49_If_Other_please_s",
+interest	="50_I1a_Over_the_last",
+depressed	="51_I1b_Over_the_last",
+nervous	="52_I2a_Over_the_last",
+worry	="53_I2b_Over_the_last",
+mentalhealth	="54_I3_Now_thinking_a",
+poor_phys_ment30	="55_I3a_During_the_pa",
+anyreport	="56_I4_Last_question_")
 
 # Review the variables that was renamed and check if some were missed
 names(casper_rename)

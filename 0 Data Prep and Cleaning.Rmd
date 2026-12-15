@@ -18,11 +18,13 @@ When starting in R, you will need to install packages that provide additional fu
 install.packages("tidyverse") # tidyverse includes several key packages like dplyr, tidyr, readr, stringr, forcats, ggplot2, etc. Some of these packages are necessary for data cleaning
 install.packages("lubridate") # This is used to change the data type for dates
 install.packages("readr")#to import csv data
+install.packages("readxl")#to import xlsx files
 
 # Load libraries
 library(tidyverse)
 library(lubridate) 
 library(readr)
+library(readxl)
 ```
 
 ## Load data
@@ -33,6 +35,8 @@ First, set the working directory, which specifies the file path where R will loo
 # Load the CSV raw data and name it 
 casperraw_data <- read_csv("rawdata/form-1__rapid-needs-assessment-cnmi-post-typhoon-recover.csv")
 
+#import codebook
+CNMI_CASPER_Codebook <- read_excel("CNMI_CASPER_Codebook.xlsx")
 
 # Define total hh in sampling frame (used for analysis)
 total.hh.sample <- 18280 # Number of households in this year's sampling frame (total HH Saipan, Rota,Tinian combined - comes from Census)
@@ -46,66 +50,80 @@ When you download the raw data, the variable names may be system-generated, abbr
 ```{r}
 colnames(casperraw_data) #to look at variable names
 
-casper_rename <- casperraw_data %>% 
-  rename(
-surveyid	="ec5_uuid",
-created_at	="created_at",
-uploaded_at	="uploaded_at",
-title	="title",
-interview_date	="2_Rapid_Needs_Assess",
-cluster	="3_Cluster",
-survey_number	="4_Survey_Number",
-team	="5_Team_surveyor_name",
-hh_size	="7_Q1_How_many_people",
-hh_lt2yr	="8_Less_than_2_years_",
-hh_2to17yr	="9_217_years_old",
-hh_18to64yr	="10_1864_years_old",
-hh_65plus	="11_65_years_or_older",
-language	="12_Q3_What_languages",
-language_other_text	="13_If_Other_please_s",
-disability	="14_Q4_Does_anyone_in",
-disability_other_text	="15_If_Other_please_s",
-needs	="16_Q5_Does_anyone_in",
-evac	="17_R1_Did_anyone_in_",
-evac_reason	="18_R2_If_anyone_in_y",
-evac_other_text	="19_If_Other_please_s",
-safety	="20_R3_Since_the_typh",
-safety_other_text	="21_If_Other_please_s",
-mold	="22_R4_Since_the_typh",
-mold_current	="23_R4a_Does_your_hom",
-mold_barriers	="24_R4b_What_if_anyth",
-mold_other_text	="25_If_Other_please_s",
-electricity	="26_R5_Does_your_hous",
-generator	="27_R6_Has_your_house",
-gener_where	="28_R6a_Where_was_the",
-generator_other_text	="29_If_Other_please_s",
-carbon_monoxide	="30_R7_Does_your_hous",
-pests	="31_R8_Since_the_typh",
-injured	="32_R9_Was_anyone_in_",
-medcare	="33_R10_Since_the_typ",
-medcare_no	="34_R10a_Why_was_your",
-medcare_other_text	="35_If_Other_please_s",
-info	="36_R11_Since_the_typ",
-info_other_text	="37_If_Other_please_s",
-finan	="38_R12_Has_anyone_in",
-finan_type	="39_R12a_What_type_of",
-finan_other_text	="40_If_Other_please_s",
-supplykit	="41_P1_Does_your_hous",
-water3days	="42_P2_If_your_water_",
-food3days	="43_P3_About_how_many",
-prescrmed7	="44_P4_Does_your_hous",
-bup_elec	="45_P5_If_your_househ",
-bupelec_other_text	="46_If_Other_please_s",
-bup_water	="47_P6_If_your_normal",
-prep	="48_P7_Because_of_you",
-prep_other_text	="49_If_Other_please_s",
-interest	="50_I1a_Over_the_last",
-depressed	="51_I1b_Over_the_last",
-nervous	="52_I2a_Over_the_last",
-worry	="53_I2b_Over_the_last",
-mentalhealth	="54_I3_Now_thinking_a",
-poor_phys_ment30	="55_I3a_During_the_pa",
-anyreport	="56_I4_Last_question_")
+# Build lookup: names = raw_var, values = new_var
+lookup <- setNames(CNMI_CASPER_Codebook$`Rename Variable`, CNMI_CASPER_Codebook$`Raw Variables`)
+
+# Rename variables using codebook
+casper_rename <- casperraw_data |>
+  rename_with(
+    .fn = function(col_names) {
+      matched <- lookup[col_names]
+      # Keep original name if not in codebook or if new_var is NA/blank
+      ifelse(!is.na(matched) & matched != "", matched, col_names)
+    }
+  )
+
+# # rename variables manually
+# casper_rename <- casperraw_data %>% 
+#   rename(
+# surveyid	="ec5_uuid",
+# created_at	="created_at",
+# uploaded_at	="uploaded_at",
+# title	="title",
+# interview_date	="2_Rapid_Needs_Assess",
+# cluster	="3_Cluster",
+# survey_number	="4_Survey_Number",
+# team	="5_Team_surveyor_name",
+# hh_size	="7_Q1_How_many_people",
+# hh_lt2yr	="8_Less_than_2_years_",
+# hh_2to17yr	="9_217_years_old",
+# hh_18to64yr	="10_1864_years_old",
+# hh_65plus	="11_65_years_or_older",
+# language	="12_Q3_What_languages",
+# language_other_text	="13_If_Other_please_s",
+# disability	="14_Q4_Does_anyone_in",
+# disability_other_text	="15_If_Other_please_s",
+# needs	="16_Q5_Does_anyone_in",
+# evac	="17_R1_Did_anyone_in_",
+# evac_reason	="18_R2_If_anyone_in_y",
+# evac_other_text	="19_If_Other_please_s",
+# safety	="20_R3_Since_the_typh",
+# safety_other_text	="21_If_Other_please_s",
+# mold	="22_R4_Since_the_typh",
+# mold_current	="23_R4a_Does_your_hom",
+# mold_barriers	="24_R4b_What_if_anyth",
+# mold_other_text	="25_If_Other_please_s",
+# electricity	="26_R5_Does_your_hous",
+# generator	="27_R6_Has_your_house",
+# gener_where	="28_R6a_Where_was_the",
+# generator_other_text	="29_If_Other_please_s",
+# carbon_monoxide	="30_R7_Does_your_hous",
+# pests	="31_R8_Since_the_typh",
+# injured	="32_R9_Was_anyone_in_",
+# medcare	="33_R10_Since_the_typ",
+# medcare_no	="34_R10a_Why_was_your",
+# medcare_other_text	="35_If_Other_please_s",
+# info	="36_R11_Since_the_typ",
+# info_other_text	="37_If_Other_please_s",
+# finan	="38_R12_Has_anyone_in",
+# finan_type	="39_R12a_What_type_of",
+# finan_other_text	="40_If_Other_please_s",
+# supplykit	="41_P1_Does_your_hous",
+# water3days	="42_P2_If_your_water_",
+# food3days	="43_P3_About_how_many",
+# prescrmed7	="44_P4_Does_your_hous",
+# bup_elec	="45_P5_If_your_househ",
+# bupelec_other_text	="46_If_Other_please_s",
+# bup_water	="47_P6_If_your_normal",
+# prep	="48_P7_Because_of_you",
+# prep_other_text	="49_If_Other_please_s",
+# interest	="50_I1a_Over_the_last",
+# depressed	="51_I1b_Over_the_last",
+# nervous	="52_I2a_Over_the_last",
+# worry	="53_I2b_Over_the_last",
+# mentalhealth	="54_I3_Now_thinking_a",
+# poor_phys_ment30	="55_I3a_During_the_pa",
+# anyreport	="56_I4_Last_question_")
 
 # Review the variables that was renamed and check if some were missed
 names(casper_rename)
@@ -142,17 +160,14 @@ casper_datatype <- casper_rename %>%
     surveyid = as.character(surveyid),
     created_at = as.character(created_at),
     uploaded_at = as.character(uploaded_at),
-    created_by = as.character(created_by),
     title = as.character(title),
     team = as.character(team),
     language = as.character(language),
     language_other_text = as.character(language_other_text),
-    disability_type = as.character(disability_type),
     disability_other_text = as.character(disability_other_text),
     needs = as.character(needs),
     evac_reason = as.character(evac_reason),
     evac_other_text = as.character(evac_other_text),
-    safety_no = as.character(safety_no),
     safety_other_text = as.character(safety_other_text),
     mold_barriers = as.character(mold_barriers),
     mold_other_text = as.character(mold_other_text),
@@ -170,7 +185,6 @@ casper_datatype <- casper_rename %>%
     bup_elec = as.character(bup_elec),
     bupelec_other_text = as.character(bupelec_other_text),
     bup_water = as.character(bup_water),
-    prep_type = as.character(prep_type),
     prep_other_text = as.character(prep_other_text),
     anyreport = as.character(anyreport),
     

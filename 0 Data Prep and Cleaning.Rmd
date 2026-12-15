@@ -237,6 +237,7 @@ Some of these variables have already been created for you as examples. Refer to 
 casper_cat <- casper_datatype %>%
   mutate(
     
+    
     # Language: Q3. What languages are used in your household? Check all that apply
     
     english = ifelse(grepl("English", language), "Yes", "No"),
@@ -247,15 +248,15 @@ casper_cat <- casper_datatype %>%
 
     # Disability Type: Q4. Does anyone have a disability, health condition or           limitation that makes evacuation, obtaining supplies, communication or self        -care   difficult during an emergency?
 
-    disability_seeing = ifelse(grepl("Difficulty seeing", disability_type), "Yes", "No"),
-    disability_hearing = ifelse(grepl("Difficulty hearing", disability_type), "Yes", "No"),
-    disability_walking = ifelse(grepl("Difficulty walking or moving", disability_type), "Yes", "No"),
-    disability_understanding = ifelse(grepl("Difficulty understanding or remembering", disability_type), "Yes", "No"),
-    disability_communicating = ifelse(grepl("Difficulty communicating", disability_type), "Yes", "No"),
-    disability_selfcare = ifelse(grepl("Difficulty with self-care", disability_type), "Yes", "No"),
-    disability_assistance = ifelse(grepl("Requires assistance from another person", disability_type), "Yes", "No"),
-    disability_mobility_aid = ifelse(grepl("Uses wheelchair, walker, cane, or other mobility equipment", disability_type), "Yes", "No"),
-    disability_other = ifelse(grepl("Other", disability_type), "Yes", "No"),
+    disability_seeing = ifelse(grepl("Difficulty seeing", disability), "Yes", "No"),
+    disability_hearing = ifelse(grepl("Difficulty hearing", disability), "Yes", "No"),
+    disability_walking = ifelse(grepl("Difficulty walking or moving", disability), "Yes", "No"),
+    disability_understanding = ifelse(grepl("Difficulty understanding or remembering", disability), "Yes", "No"),
+    disability_communicating = ifelse(grepl("Difficulty communicating", disability), "Yes", "No"),
+    disability_selfcare = ifelse(grepl("Difficulty with self-care", disability), "Yes", "No"),
+    disability_assistance = ifelse(grepl("Requires assistance from another person", disability), "Yes", "No"),
+    disability_mobility_aid = ifelse(grepl("Uses wheelchair, walker, cane, or other mobility equipment", disability), "Yes", "No"),
+    disability_other = ifelse(grepl("Other", disability), "Yes", "No"),
 
     # Needs: Q5. Does anyone in your household currently require any of the             following on a regular basis? Check all that apply.
 
@@ -285,7 +286,8 @@ casper_cat <- casper_datatype %>%
     evac_dk = ifelse(grepl("DK", evac_reason), "Yes", "No"),
     evac_ref = ifelse(grepl("REF", evac_reason), "Yes", "No"),
   
-   # Safety: R3a. If R3 is No, what makes the home unsafe to live in? Check all        that apply.
+   # Safety: R3a. If R3 is No, what makes the home unsafe to live in? Check all that apply.
+
     
    
    # Mold barriers: R6. What, if any, barriers to taking action to remove the mold     or musty smell? Check all that apply.
@@ -327,16 +329,26 @@ Ordering factor variables sets the order in which categorical responses appear i
 Some variables have been done for you. Refer to the code book for the remaining variables that need to be done.
 
 ```{r}
+# LIST ALL VARIABLES WITH YES/NO/DK/REF ANSWERS
+yesno_vars <- c("mold", "mold_current","finan","supplykit")
+
+# LIST ALL VARIABLES WITH Not at all | Several days | More than half the days | Nearly every day | DK | REF ANSWERS
+menthlth_vars <- c("interest","depressed", "nervous","worry")
+
+# this orders the values to make visualization easier
+casper26_factor <- casper_cat %>%
+  mutate(across(all_of(yesno_vars), 
+                ~factor(.x, levels = c("Yes", "No", "Unsure", "Declined")))) %>% 
+  mutate(across(all_of(menthlth_vars), 
+                ~factor(.x, levels = c("Not at all","Several days","More than half the days","Nearly every day","DK","REF"))))
+
+
+# Custom factor variables with unique responses
 casper <- casper %>%
   mutate(
     cluster = factor(
       cluster,
       levels = paste0("Cluster ", 1:30)
-    ),
-
-    disability = factor(
-      disability,
-      levels = c("Yes", "No", "DK", "REF")
     ),
 
     evac = factor(
@@ -347,34 +359,23 @@ casper <- casper %>%
         "Yes - both before and after a typhoon",
         "No",
         "DK",
-        "REF"
-      )
-    ),
-
-    safety = factor(
-      safety,
-      levels = c("Yes", "No", "DK", "REF")
-    ),
-
-    mold = factor(
-      mold,
-      levels = c("Yes", "No", "DK", "REF")
-    ),
-
-    mold_current = factor(
-      mold_current,
-      levels = c("Yes", "No", "DK", "REF")
-    ),
-
+        "REF")),
+    
     generator = factor(
       generator,
-      levels = c("Yes", "No", "DK", "REF")
-    ),
+      levels = c("Yes - portable generator",
+                 "Yes - permanently installed generator",
+                 "No",
+                 "DK",
+                 "REF")),
 
     carbon_monoxide = factor(
       carbon_monoxide,
-      levels = c("Yes", "No", "DK", "REF")
-    ),
+      levels = c("Yes",
+                 "Has one, but not working or not sure it works",
+                 "No",
+                 "DK",
+                 "REF")),
 
     medcare = factor(
       medcare,
@@ -383,34 +384,47 @@ casper <- casper %>%
         "No",
         "No one needed medical care",
         "DK",
-        "REF"
-      )
-    ),
+        "REF")),
 
-    finan = factor(
-      finan,
-      levels = c("Yes", "No", "DK", "REF")
-    ),
-
-    supplykit = factor(
-      supplykit,
-      levels = c("Yes", "No", "DK", "REF")
-    ),
-
+    
     water3days = factor(
       water3days,
-      levels = c("Yes", "No", "DK", "REF")
-    ),
+      levels = c("No stored drinking water",
+                 "Less than 3 days",
+                 "3-6 days",
+                 "7 days or more",
+                 "DK",
+                 "REF")),
 
     food3days = factor(
       food3days,
-      levels = c("Yes", "No", "DK", "REF")
-    )
+      levels = c("No noneperishable food",
+                 "Less than 3 days",
+                 "3-6 days",
+                 "7 days or more",
+                 "DK",
+                 "REF")),
+    
+    prescrmed7 = factor(
+      prescrmed7,
+      levels = c("Yes, for everyone who takes them",
+                 "Yes, for some but not all",
+                 "No",
+                 "Not applicable - no household members take prescription medication",
+                 "DK",
+                 "REF")),
+    
+    bup_water = factor(
+      bup_water,
+      levels = c("Use bottled water or other safe drinking water already stored at home",
+                 "Buy bottled water or refill containers",
+                 "Use another water source, such as a well or rainwater catchment, and treat the water before drinking it",
+                 "DK",
+                 "REF"))
     
 # Write the code for the remaining variables here. 
       )
-    )
-  )
+
 ```
 
 ## Survey weighting

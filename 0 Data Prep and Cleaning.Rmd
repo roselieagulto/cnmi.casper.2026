@@ -33,7 +33,7 @@ First, set the working directory, which specifies the file path where R will loo
 
 ```{r}
 # Load the CSV raw data and name it 
-casperraw_data <- read_csv("rawdata/form-1__rapid-needs-assessment-cnmi-post-typhoon-recover.csv")
+casperraw_data <- read_csv("data/form-1__rapid-needs-assessment-cnmi-post-typhoon-recover.csv")
 
 #import codebook
 CNMI_CASPER_Codebook <- read_excel("CNMI_CASPER_Codebook.xlsx")
@@ -439,21 +439,36 @@ total.hh.sample <- 18280 # Number of households in this year's sampling frame (t
 # Number of clusters. This should be 30 in a standard casper.
 n_clusters <- 34
 
-# need to account for clusters selected multiple times
-# need to generated adjusted completed counts for 
-# may need to seperate clusters out to garapan1, garapan2, garapan3
+# need to account for clusters selected multiple times and adjust completed survey counts
+# apply standard weighting formula to all those only select once
+# for those selected twice weight = total households / (30 x (surveys completed /2))
+# for those selected three times weight = total / (30 x (surveys compelted /  3))
 
+casper_weighted <- casper_factor  %>%
+  add_count(cluster, name = "completed") %>% 
+  mutate(
+    weight = case_when(
+      #clusters selected once
+      cluster %in% c("Cluster 2","Cluster 7","Cluster 9","Cluster 10","Cluster 12","Cluster 13","Cluster 16","Cluster 17","Cluster 19","Cluster 20","Cluster 21","Cluster 22") ~ total.hh.sample / (completed * n_clusters),
+      #clusters selected twice
+      cluster %in% c("Cluster 1","Cluster 3","Cluster 4","Cluster 6","Cluster 11","Cluster 14","Cluster 15","Cluster 18") ~ total.hh.sample / ((completed/2) * n_clusters),
+      #clusters selected thrice
+      cluster %in% c("Cluster 5","Cluster 8") ~ total.hh.sample / ((completed/3) * n_clusters),
+      .default = NA_real_
+    )
+  )
 
-# Number of completed interviews within each cluster
-casper_cleaned <- casper_factor %>%
-  add_count(cluster, name = "completed") %>%
-  
-  # Weight calculation
-  mutate(weight = total.hh.sample / (completed * n_clusters)) 
+# check that the weights add up to the total number of HH in sampling frame (18280)
+sum(casper_weighted$weight, na.rm = TRUE)
 
-########### Double Checking work ###############
-length(unique(casper_cleaned$cluster)) # check that completed clusters = 30
-str(casper_import_raw) # Overview of variable names and types
+# original weighting code (if each cluster is chosen once)
+# # Number of completed interviews within each cluster
+# casper_cleaned <- casper_factor %>%
+#   add_count(cluster, name = "completed") %>%
+#   
+#   # Weight calculation
+#   mutate(weight = total.hh.sample / (completed * n_clusters)) 
+
 ```
 
 ## Save the cleaned dataset
@@ -462,7 +477,7 @@ After prepping the data for the next step for analysis, you will need to save th
 
 ```{r}
 # Save the data as an RDS file
-saveRDS(casper_cleaned,"R Studio Crash Course/DD_Data/DD_Modified Data/casper_2026_clean.rds")
+saveRDS(casper_weighted,"rawdata/casper_2026_weighted.rds")
 
 
 ```

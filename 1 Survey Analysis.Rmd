@@ -101,14 +101,14 @@ mean_table
 ```{r demog}
 # Household Profile -----------------------------------------------------------------
 # List of categorical variables to summarize
-hh_profile_vars <- c("english","chamorro","carolinian","filipino","disability_seeing","disability_hearing","disability_walking","disability_understanding","disability_communicating","disability_selfcare","disability_assistance","disability_mobility_aid","disability_other","medication","oxygen","dialysis","elec_med_equip","home_health","mobility_require","needs_other","needs_none")
+hh_profile_vars <- c("english","chamorro","carolinian","filipino","disability_seeing","disability_hearing","disability_moving","disability_understanding","disability_communicating","disability_selfcare","disability_assistance","disability_mobility_aid","disability_other","needs_medication","needs_oxygen","needs_dialysis","needs_elec_med_equip","needs_home_health","needs_mobility_equip","needs_other","needs_none")
 
 hh_profile_table <- map(hh_profile_vars, summarize_factor) %>%
   list_rbind()
 hh_profile_table
 
 # Recovery questions
-recovery_vars <- c("evac","no_evac_order","not_necess","no_evac_receive","notsure_whereevac","roads","transportation","care_someone","care_pet","concern_home","concern_safety","concern_medical","evac_other","evac_dk","evac_ref")
+recovery_vars <- c("evac","no_evac_order","no_evac_not_necess","no_evac_receive","no_evac_notsure_togo","no_evac_roads_damaged","no_evac_transportation","no_evac_tocare_someone","no_evac_care_pet","no_evac_concern_home","no_evac_concern_safety","no_evac_concern_medical","no_evac_other","no_evac_dk","no_evac_ref")
 
 recovery_table <- map(recovery_vars, summarize_factor) %>%
   list_rbind()

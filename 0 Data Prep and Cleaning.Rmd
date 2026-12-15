@@ -38,9 +38,6 @@ casperraw_data <- read_csv("rawdata/form-1__rapid-needs-assessment-cnmi-post-typ
 #import codebook
 CNMI_CASPER_Codebook <- read_excel("CNMI_CASPER_Codebook.xlsx")
 
-# Define total hh in sampling frame (used for analysis)
-total.hh.sample <- 18280 # Number of households in this year's sampling frame (total HH Saipan, Rota,Tinian combined - comes from Census)
-
 ```
 
 ## Rename variables
@@ -336,7 +333,7 @@ yesno_vars <- c("mold", "mold_current","finan","supplykit")
 menthlth_vars <- c("interest","depressed", "nervous","worry")
 
 # this orders the values to make visualization easier
-casper26_factor <- casper_cat %>%
+casper_factor <- casper_cat %>%
   mutate(across(all_of(yesno_vars), 
                 ~factor(.x, levels = c("Yes", "No", "Unsure", "Declined")))) %>% 
   mutate(across(all_of(menthlth_vars), 
@@ -344,7 +341,7 @@ casper26_factor <- casper_cat %>%
 
 
 # Custom factor variables with unique responses
-casper <- casper %>%
+casper_factor <- casper_factor %>%
   mutate(
     cluster = factor(
       cluster,
@@ -436,15 +433,20 @@ Survey weights adjust the data so that survey results better represent the entir
 Weight = Total \# of households in sampling frame / (\# of households surveyed in cluster) x (\# of clusters selected)
 
 ```{r}
-# Find out how many households are in the sampling frame. Store that number as a value. For the purposes of this example, 15,000 is a made up number.
-total.hh.sample <- 15000
+# Define total hh in sampling frame (used for analysis)
+total.hh.sample <- 18280 # Number of households in this year's sampling frame (total HH Saipan, Rota,Tinian combined - comes from Census)
 
-# Number of clusters. This should be 30.
-n_clusters <- length(unique(casper_datatype$cluster)) # Use the latest dataset from the previous step
+# Number of clusters. This should be 30 in a standard casper.
+n_clusters <- 34
+
+# need to account for clusters selected multiple times
+# need to generated adjusted completed counts for 
+# may need to seperate clusters out to garapan1, garapan2, garapan3
+
 
 # Number of completed interviews within each cluster
-casper_cleaned <- casper_datatype %>%
-  add_count(Cluster_Number, name = "completed") %>%
+casper_cleaned <- casper_factor %>%
+  add_count(cluster, name = "completed") %>%
   
   # Weight calculation
   mutate(weight = total.hh.sample / (completed * n_clusters)) 

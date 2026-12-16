@@ -5,6 +5,17 @@ date: "2026-11-30"
 output: html_document
 ---
 
+When using R markdwon, you can edit if the code, warnings, error messages, and outputs are shown in the final rendered/knitted docuemnt. Below, I am hiding the errors, warnings and messages
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  error = FALSE,
+  warning = FALSE,
+  message = FALSE
+)
+
+```
+
 # 0 Data Prep and Cleaning
 
 Before starting, ensure that you are using the correct data set.
@@ -191,17 +202,30 @@ For all **check-all-that-apply** questions, create a separate variable for each 
 Some of these variables have already been created for you as examples. Refer to the codebook to identify the remaining response options and create the appropriate variables. You can simply copy and paste the existing code template and modify the variable names and response text as needed for the remaining options. This will save time and help ensure consistency across all derived variables.
 
 ```{r}
-# Create the new variables for questions that are check-all-that-apply
+# First, identify all check all that apply questions
+select_all_vars <- CNMI_CASPER_Codebook |>
+  filter(`Question type` == "Multiple Choice") |>
+  pull(`Rename Variable`)
+
+# Identify all single select questions
+select_one_vars <- CNMI_CASPER_Codebook |>
+  filter(`Question type` == "Single Choice") |>
+  pull(`Rename Variable`)
+
+# Identify all free text
+free_response_vars <- CNMI_CASPER_Codebook |>
+  filter(`Question type` == "Free text response") |>
+  pull(`Rename Variable`)
+
+# Identify all binary
+binary_vars <- CNMI_CASPER_Codebook |>
+  filter(`Question type` == "Binary") |>
+  pull(`Rename Variable`)
 
 
-
-
-
-
-
-
-
-
+###
+# keeping this code for now but can be improved below
+###
 
 casper_cat <- casper_datatype %>%
   mutate(
@@ -571,19 +595,19 @@ casper_weighted <- casper_factor  %>%
 # check that the weights add up to the total number of HH in sampling frame (18280)
 sum(casper_weighted$weight, na.rm = TRUE)
 
-# original weighting code (if each cluster is chosen once)
-# # Number of completed interviews within each cluster
-# casper_cleaned <- casper_factor %>%
-#   add_count(cluster, name = "completed") %>%
-#   
-#   # Weight calculation
-#   mutate(weight = total.hh.sample / (completed * n_clusters)) 
-
 ```
+
+### If each cluster is only chose once, you can use this simplified code:
+
+casper_cleaned \<- casper_factor %\>%
+
+add_count(cluster, name = "completed") %\>%
+
+mutate(weight = total.hh.sample / (completed \* n_clusters))
 
 ## Save the cleaned dataset
 
-After prepping the data for the next step for analysis, you will need to save the latest dataset you created into a folder.
+After prepping the data for the next step for analysis, you will need to save the latest dataset you created into a folder. This is what the next script will start with.
 
 ```{r}
 # Save the data as an RDS file

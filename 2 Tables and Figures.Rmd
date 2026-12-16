@@ -112,9 +112,7 @@ CNMI_CASPER_Codebook <- read_excel("CNMI_CASPER_Codebook.xlsx")
 
 # Selecting hh variables to display on the table
 tbl_hh <- hh_profile_1 %>%
-  filter(Category == "Yes") %>% #only keep responses that say yes
   mutate(
-    Category = Variable,
     CI = sprintf("(%.1f, %.1f)",
                  Percent_low,
                  Percent_upp)
@@ -149,14 +147,7 @@ tbl_hh %>%
 ```{r}
 # Selecting recovery variables to display on the table
 tbl_recov <- recovery_2 %>%
-  #dropping the No rows for check all that apply responses
-    filter(!(Variable %in% (names(casper_2026[68:206])) & Category == "No")) %>% 
-
-  mutate(
-    Category = case_when(
-      !(Variable %in% c("evac", "carbon_monoxide", "medcare", "finan")) ~ as.character(Variable),
-      TRUE ~ as.character(Category) 
-    ),
+    mutate(
     CI = sprintf("(%.1f, %.1f)",
                  Percent_low,
                  Percent_upp)
@@ -169,6 +160,7 @@ tbl_recov <- recovery_2 %>%
     Percent,
     CI
   )
+
 
 # Kable extra table
 tbl_recov %>%
@@ -193,15 +185,7 @@ tbl_recov %>%
 ```{r}
 # Selecting preparedness variables to display on the table
 tbl_prep <- preparedness_3 %>%
-  #dropping the No rows for check all that apply responses
-    filter(!(Variable %in% (names(casper_2026[68:206])) & Category == "No")) %>%  
-
-  mutate(
-    Category = case_when(
-      !(Variable %in% c("supplykit", "water3days", "food3days", "prescrmed7","bup_water")) ~ as.character(Variable),
-      TRUE ~ as.character(Category) 
-    ),
-    
+    mutate(
     CI = sprintf("(%.1f, %.1f)",
                  Percent_low,
                  Percent_upp)
@@ -214,6 +198,7 @@ tbl_prep <- preparedness_3 %>%
     Percent,
     CI
   )
+
 
 # Kable extra table
 tbl_prep %>%
@@ -236,8 +221,6 @@ tbl_prep %>%
 ```{r}
 # Selecting mental health variables to display on the table
 tbl_ment <- mental_health_4 %>%
-  #dropping the No rows for check all that apply responses
-    filter(!(Variable %in% (names(casper_2026[68:206])) & Category == "No")) %>%  
   mutate(
     CI = sprintf("(%.1f, %.1f)",
                  Percent_low,

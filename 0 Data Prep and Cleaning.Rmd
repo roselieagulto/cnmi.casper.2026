@@ -293,7 +293,7 @@ casper_cat <- casper_datatype %>%
     no_evac_notapplicable = ifelse(grepl("Not applicable", evac_reason), "Yes", "No"),
   
    # Safety: R3: Since the typhoons, do any of the following make your home unsafe     to live in? Check all that apply
-   unsafe_struct_damage = ifelse(grepl("Prescription medication", safety), "Yes", "No"),
+   unsafe_struct_damage = ifelse(grepl("Structural damage", safety), "Yes", "No"),
     unsafe_roof_damage = ifelse(grepl("Roof damage", safety), "Yes", "No"),
     unsafe_flooding_damage = ifelse(grepl("Flooding/water damage", safety), "Yes", "No"),
     unsafe_mold = ifelse(grepl("Mold/moisture", safety), "Yes", "No"),
@@ -344,7 +344,7 @@ casper_cat <- casper_datatype %>%
     generator_where_outsidelessthan20ft = ifelse(grepl("Outside, less than 20 feet from the house", gener_where), "Yes", "No"),
     generator_where_outsidewindow = ifelse(grepl("Outside, near a window, door, or vent that opens", gener_where), "Yes", "No"),
     generator_where_garage = ifelse(grepl("Garage, carport, or other enclosed or partly enclosed area", gener_where), "Yes", "No"),
-    generator__where_inside = ifelse(grepl("Inside the home", gener_where), "Yes", "No"),
+    generator_where_inside = ifelse(grepl("Inside the home", gener_where), "Yes", "No"),
     generator_where_other = ifelse(grepl("Other:", gener_where), "Yes", "No"),
     generator_where_dk = ifelse(grepl("DK", gener_where), "Yes", "No"),
     generator_where_ref = ifelse(grepl("REF", gener_where), "Yes", "No"),  
@@ -356,7 +356,7 @@ casper_cat <- casper_datatype %>%
     pests_rodents = ifelse(grepl("Yes - Rodents", pests), "Yes", "No"),
     pests_dogs = ifelse(grepl("Yes - Stray or roaming dogs", pests), "Yes", "No"),
     pests_other = ifelse(grepl("Yes - Other pests (e.g files, cockroaches)", pests), "Yes", "No"),
-    pests_no = ifelse(grepl("No increase", pests), "Yes", "No"),
+    pests_no_increase = ifelse(grepl("No increase", pests), "Yes", "No"),
     pests_dk = ifelse(grepl("DK", pests), "Yes", "No"),
     pests_ref = ifelse(grepl("REF", pests), "Yes", "No"),
     
@@ -445,9 +445,9 @@ casper_cat <- casper_datatype %>%
     
     experience_obtainedbackup = ifelse(grepl("Obtained generator/backup power", prep), "Yes", "No"),
     
-    experience_contact = ifelse(grepl("Madea a plan for how household members will contact each other during emergency", prep), "Yes", "No"),
+    experience_contact = ifelse(grepl("Made a plan for how household members will contact each other during emergency", prep), "Yes", "No"),
     
-    experience_improvedhome = ifelse(grepl("Imporved home protection/repairs", prep), "Yes", "No"),
+    experience_improvedhome = ifelse(grepl("Improved home protection/repairs", prep), "Yes", "No"),
     
     experience_supplykit = ifelse(grepl("Put together an emergency supply kit (for example, flashlight, batteries, first aid)", prep), "Yes", "No"),
     

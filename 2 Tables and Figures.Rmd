@@ -13,23 +13,22 @@ knitr::opts_chunk$set(
   warning = FALSE   # Hides warning text
 )
 ```
+
 # Maps
+
 ```{r, out.width="60%", fig.align="center", fig.cap="Optional Image Caption"}
 knitr::include_graphics("maps/xxx.png")
 ```
 
-
-
 # Summary
-Completed Surveys: ###
+
+Completed Surveys: \###
+
 ```{r}
 # add table of village name, target surveys, surveys completed
 
 
 ```
-
-
-
 
 ```{r}
 # Load packages
@@ -48,17 +47,21 @@ hh_profile_1<- readRDS(here("data/hh_profile_table.rds"))
 recovery_2<- readRDS(here("data/recovery_table.rds"))
 preparedness_3 <- readRDS(here("data/preparedness_table.rds"))
 mental_health_4 <- readRDS(here("data/mental_health_table.rds"))
+
+CNMI_CASPER_Codebook <- read_excel("CNMI_CASPER_Codebook.xlsx")
+
+casper_codebook <- read_excel("C:/Users/roselie.agulto.nsw/OneDrive - State of Hawaii/Desktop/CASPER Saipan 2026/CNMI_CASPER_Codebook.xlsx")
+
 ```
+
 # Tables
+
 ```{r}
 
 ```
 
-
-
-
-
 ## Household Profile Variables Table
+
 ```{r}
 # Selecting hh variables to display on the table
 tbl_hh <- hh_profile_1 %>%
@@ -93,7 +96,12 @@ tbl_hh %>%
 ```
 
 ## Recovery Variables Table
+
 ```{r}
+# 
+
+
+
 # Selecting recovery variables to display on the table
 tbl_recov <- recovery_2 %>%
   #dropping the No rows for check all that apply responses
@@ -127,44 +135,4 @@ tbl_recov %>%
     full_width = FALSE
   )
 
-# Question lookup
-
-
-
-# # join it
-# recovery_2 <- recovery_2 %>%
-#   left_join(question_lookup, by = "Variable")
-# 
-# 
-# # Kable extra
-# recovery_2 %>%
-#   select(
-#     Question,
-#     Category,
-#     Frequency,
-#     Estimated_HH,
-#     Percent,
-#     CI
-#   ) %>%
-#   kbl(
-#     booktabs = TRUE,
-#     col.names = c(
-#       "Question",
-#       "Response",
-#       "Frequency",
-#       "Estimated HH",
-#       "Percent",
-#       "95% CI"
-#     ),
-#     digits = 1,
-#     align = c("l", "l", "r", "r", "r", "c")
-#   ) %>%
-#   collapse_rows(
-#     columns = 1,
-#     valign = "top"
-#   ) %>%
-#   kable_styling(
-#     full_width = FALSE,
-#     position = "left"
-#   )
 ```

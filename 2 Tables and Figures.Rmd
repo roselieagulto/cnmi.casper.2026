@@ -3,7 +3,12 @@ title: "CNMI 2026 Preparedness CASPER Final Report"
 subtitle: "Saipan, Rota, & Tinian"
 author: ""
 date: "`r Sys.Date()`"
-output: html_document
+output: 
+  html_document:
+    theme: flatly
+    highlight: tango
+    toc: true
+    toc_float: true
 ---
 
 ```{r setup, include=FALSE}
@@ -13,10 +18,42 @@ knitr::opts_chunk$set(
   warning = FALSE   # Hides warning text
 )
 ```
+# Introduction
 In 2026, two major typhoons — Sinlaku (April) and Bavi (July) — impacted the Commonwealth of the Northern Mariana Islands (CNMI). Following these events, the Commonwealth Healthcare Corporation (CHCC) conducted rapid community needs assessments to identify priority health needs. To strengthen post-disaster data collection methodologies, CHCC subsequently carried out a preparedness Community Assessment for Public Health Emergency Response (CASPER) to refine its planning, operational capacity, and analytical workflows for future emergency surveys. This report presents the findings from the data collected during this preparedness assessment.
 
+# CASPER Sampling Methodology
+The CASPER methodology uses a two-stage sampling process. First, researchers define the sampling frame, which is the overall area or population being studied. Within that frame, 30 households are selected at random, and the specific clusters—or neighborhoods—those households belong to are chosen for the survey. If more than one selected household happens to fall within the same cluster, that cluster can be included in the survey more than once. Only clusters containing households are eligible for selection.
 
-# Maps of Clusters
+The second stage of sampling, household selection, is typically completed by survey teams in the field. This stage involves systematically selecting seven households per cluster. Teams divide the total number of housing units in a cluster (either occupied or total units, depending on the sampling frame) by seven to determine a specific interval, or sequence number ("n"). Survey teams then attempt to interview every *"n"*th house, aiming for an overall target of 210 completed surveys (30 clusters multiplied by seven surveys per cluster).
+
+## CNMI CASPER Methodology
+In CNMI, village lines were used to define clusters. Across Saipan, Rota, and Tinian, there are 18,280 households and 90 villages containing households - 66 clusters  on Saipan, 19 on Rota, and 5 on Tinian. To ensure all three islands in the sampling frame were represented, 30 clusters were selected on Saipan, 2 on Tinian, and 2 on Rota. This resulted in a total of 34 selected clusters, meaning survey teams aimed to complete 238 surveys.
+
+## Questionnaire 
+
+The 2026 CNMI Post-Typhoon Recovery and Preparedness CASPER questionnaire was developed by the CHCC Population Health Division with support from the UCSF and Hawaii DOH. 
+
+The questions were designed to obtain information on a household’s profile, recovery experience, preparedness for the next emergency, and about the individual who’s answering the survey’s mental health.   
+
+Forms were not translated into other languages, but survey teams were instructed on how to request interpreter services for a selected household. To streamline data collection, surveys were collected in the field on tablets using the EpiCollect5 application, while households could follow along on a paper copy of the survey.  
+
+## Training and survey team 
+
+Survey teams were comprised of staff from various programs under the CHCC Population Health.  All survey team members attended mandatory in-person training prior to field deployment.  Teams were briefed on common safety and security issues and were provided with interview and safety tips in the field.  Teams were initially grouped with someone who has prior CASPER experience.  While surveying, teams drove vehicles with clearly visible CHCC seals, wore yellow vests, and had visible CHCC-issued ID badges.
+
+## Survey Implementation  
+
+From December 14-18, ten survey teams (eight on Saipan, one on Tinian, and one on Rota) deployed each day to conduct door-to-door surveys in the 30 randomly selected clusters. Teams were given a detailed map and list of the systematically selected households, a verbal informed consent script, a cluster-specific tracking sheet, referral forms, extra paper-based questionnaire forms, a copy of the press release describing the survey’s objectives, and a tablet to collect electronic data. Copies of all documents were available for household distribution upon request and are provided in Appendices C-K. To be eligible to participate, respondents had to provide verbal consent, reside on the island at least six months per year, and be 18 years of age or over. 
+
+Over the course of the week, survey teams knocked on doors at selected households to complete in-person interviews. When selected households were not at home, survey teams left letters with an invitation to call the CNMI CASPER Survey phone line back to conduct their interview via phone, coordinate a convenient time for an in-person interview, or to decline to participate (Appendix F). After survey completion, households were provided hygiene kits and educational materials.   
+
+Educational material topics included typhoon recovery guide, mosquito prevention, emergency wound care, drink safe water, eat safe food, preventing diarrhea, food safety, head lice, mold clean up tips, after the storm, generator safety tips, after typhoon protection, behavioral health resources, disaster shelter tips, leptospirosis, scabies, pink eye, and heat-related illnesses. Participating households were asked if they had needs that CHCC could help with, and referrals were made for those that requested them. Households that declined to participate still received the educational materials. 
+
+## Communication 
+
+Multiple methods were utilized to notify the public of the 2026 CNMI Post-Typhoon Recovery and Preparedness CASPER survey, including a press release through the CHCC’s official media platforms, as well as media partners such as: Marianas Variety, Marianas Press, NMI News Service, and the Marianas Business Journal.  
+
+# Maps of Clusters Selected
 
 :::: {style="display: flex; justify-content: space-between; gap: 15px;"}
 
@@ -34,8 +71,10 @@ In 2026, two major typhoons — Sinlaku (April) and Bavi (July) — impacted the
 
 ::::
 
-# Summary
-Completed Surveys: ###
+# Summary Statistics
+Completed survyes: xxx
+
+## Table 1. Summary Statistics
 ```{r}
 # add table of village name, target surveys, surveys completed
 
@@ -55,6 +94,7 @@ library(kableExtra)
 library(tidyverse)
 library(here)
 library(dplyr)
+library(readxl)
 
 # Load data
 casper_2026 <- readRDS(here("data/casper_2026_weighted.rds"))
@@ -62,17 +102,11 @@ hh_profile_1<- readRDS(here("data/hh_profile_table.rds"))
 recovery_2<- readRDS(here("data/recovery_table.rds"))
 preparedness_3 <- readRDS(here("data/preparedness_table.rds"))
 mental_health_4 <- readRDS(here("data/mental_health_table.rds"))
-```
-# Tables
-```{r}
+CNMI_CASPER_Codebook <- read_excel("CNMI_CASPER_Codebook.xlsx")
 
 ```
 
-
-
-
-
-## Household Profile Variables Table
+## Table 2. Household Profile Variables
 ```{r}
 # Selecting hh variables to display on the table
 tbl_hh <- hh_profile_1 %>%
@@ -83,6 +117,7 @@ tbl_hh <- hh_profile_1 %>%
                  Percent_upp)
   ) %>%
   select(
+    `Item/Question`,
     Variable,
     Category,
     Frequency,
@@ -106,7 +141,7 @@ tbl_hh %>%
   )
 ```
 
-## Recovery Variables Table
+## Table 3. Recovery Variables 
 ```{r}
 # Selecting recovery variables to display on the table
 tbl_recov <- recovery_2 %>%
@@ -119,6 +154,7 @@ tbl_recov <- recovery_2 %>%
                  Percent_upp)
   ) %>%
   select(
+    `Item/Question`,
     Variable,
     Category,
     Frequency,
@@ -184,13 +220,75 @@ tbl_recov %>%
 ```
 
 
-## Preparedness Variables Data
+## Table 4. Preparedness Variables 
 ```{r}
+# Selecting preparedness variables to display on the table
+tbl_prep <- preparedness_3 %>%
+  #dropping the No rows for check all that apply responses
+    filter(!(Variable %in% (names(casper_2026[68:209])) & Category == "No")) %>%  
+  mutate(
+    CI = sprintf("(%.1f, %.1f)",
+                 Percent_low,
+                 Percent_upp)
+  ) %>%
+  select(
+    `Item/Question`,
+    Variable,
+    Category,
+    Frequency,
+    Estimated_HH,
+    Percent,
+    CI
+  )
 
+# Kable extra table
+tbl_prep %>%
+  kbl(
+    booktabs = TRUE,
+    align = c("l", "l", "r", "r", "r", "c")
+  ) %>%
+  collapse_rows(
+    columns = 1,
+    valign = "top"
+  ) %>%
+  kable_styling(
+    full_width = FALSE
+  )
 ```
 
-## Mental Health Variables Data
+## Table 5. Mental Health Variables 
 ```{r}
+# Selecting mental health variables to display on the table
+tbl_ment <- mental_health_4 %>%
+  #dropping the No rows for check all that apply responses
+    filter(!(Variable %in% (names(casper_2026[68:209])) & Category == "No")) %>%  
+  mutate(
+    CI = sprintf("(%.1f, %.1f)",
+                 Percent_low,
+                 Percent_upp)
+  ) %>%
+  select(
+    `Item/Question`,
+    Variable,
+    Category,
+    Frequency,
+    Estimated_HH,
+    Percent,
+    CI
+  )
 
+# Kable extra table
+tbl_ment %>%
+  kbl(
+    booktabs = TRUE,
+    align = c("l", "l", "r", "r", "r", "c")
+  ) %>%
+  collapse_rows(
+    columns = 1,
+    valign = "top"
+  ) %>%
+  kable_styling(
+    full_width = FALSE
+  )
 ```
 

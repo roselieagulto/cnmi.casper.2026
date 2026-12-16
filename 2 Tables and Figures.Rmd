@@ -13,12 +13,26 @@ knitr::opts_chunk$set(
   warning = FALSE   # Hides warning text
 )
 ```
-# Maps
-```{r, out.width="60%", fig.align="center", fig.cap="Optional Image Caption"}
-knitr::include_graphics("maps/xxx.png")
-```
+In 2026, two major typhoons — Sinlaku (April) and Bavi (July) — impacted the Commonwealth of the Northern Mariana Islands (CNMI). Following these events, the Commonwealth Healthcare Corporation (CHCC) conducted rapid community needs assessments to identify priority health needs. To strengthen post-disaster data collection methodologies, CHCC subsequently carried out a preparedness Community Assessment for Public Health Emergency Response (CASPER) to refine its planning, operational capacity, and analytical workflows for future emergency surveys. This report presents the findings from the data collected during this preparedness assessment.
 
 
+# Maps of Clusters
+
+:::: {style="display: flex; justify-content: space-between; gap: 15px;"}
+
+::: {style="height: 350px; width: auto; max-width: 100%;"}
+![Saipan](maps/Saipan Cluster map outline.png)
+:::
+
+::: {style="height: 350px; width: auto; max-width: 100%;"}
+![Rota](maps/Rota Cluster map outline.png)
+:::
+
+::: {style="height: 350px; width: auto; max-width: 100%;"}
+![Tinian](maps/Tinian Cluster map outline.png)
+:::
+
+::::
 
 # Summary
 Completed Surveys: ###
@@ -168,3 +182,15 @@ tbl_recov %>%
 #     position = "left"
 #   )
 ```
+
+
+## Preparedness Variables Data
+```{r}
+
+```
+
+## Mental Health Variables Data
+```{r}
+
+```
+

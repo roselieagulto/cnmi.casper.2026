@@ -367,287 +367,78 @@ variables.</p>
 <div id="tables" class="section level2">
 <h2>Tables</h2>
 <pre><code>## # A tibble: 1 × 4
-##   Variable median median_LCI median_UCI
-##   &lt;chr&gt;     &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;
-## 1 hh_size       3          3          4</code></pre>
-<pre><code>##   [1] &quot;surveyid&quot;                           
-##   [2] &quot;created_at&quot;                         
-##   [3] &quot;uploaded_at&quot;                        
-##   [4] &quot;title&quot;                              
-##   [5] &quot;interview_date&quot;                     
-##   [6] &quot;cluster&quot;                            
-##   [7] &quot;survey_number&quot;                      
-##   [8] &quot;team&quot;                               
-##   [9] &quot;hh_size&quot;                            
-##  [10] &quot;hh_lt2yr&quot;                           
-##  [11] &quot;hh_2to17yr&quot;                         
-##  [12] &quot;hh_18to64yr&quot;                        
-##  [13] &quot;hh_65plus&quot;                          
-##  [14] &quot;language&quot;                           
-##  [15] &quot;language_other_text&quot;                
-##  [16] &quot;disability&quot;                         
-##  [17] &quot;disability_other_text&quot;              
-##  [18] &quot;needs&quot;                              
-##  [19] &quot;evac&quot;                               
-##  [20] &quot;evac_reason&quot;                        
-##  [21] &quot;evac_other_text&quot;                    
-##  [22] &quot;safety&quot;                             
-##  [23] &quot;safety_other_text&quot;                  
-##  [24] &quot;mold&quot;                               
-##  [25] &quot;mold_current&quot;                       
-##  [26] &quot;mold_barriers&quot;                      
-##  [27] &quot;mold_other_text&quot;                    
-##  [28] &quot;electricity&quot;                        
-##  [29] &quot;generator&quot;                          
-##  [30] &quot;gener_where&quot;                        
-##  [31] &quot;generator_other_text&quot;               
-##  [32] &quot;carbon_monoxide&quot;                    
-##  [33] &quot;pests&quot;                              
-##  [34] &quot;injured&quot;                            
-##  [35] &quot;medcare&quot;                            
-##  [36] &quot;medcare_no&quot;                         
-##  [37] &quot;medcare_other_text&quot;                 
-##  [38] &quot;info&quot;                               
-##  [39] &quot;info_other_text&quot;                    
-##  [40] &quot;finan&quot;                              
-##  [41] &quot;finan_type&quot;                         
-##  [42] &quot;finan_other_text&quot;                   
-##  [43] &quot;supplykit&quot;                          
-##  [44] &quot;water3days&quot;                         
-##  [45] &quot;food3days&quot;                          
-##  [46] &quot;prescrmed7&quot;                         
-##  [47] &quot;bup_elec&quot;                           
-##  [48] &quot;bupelec_other_text&quot;                 
-##  [49] &quot;bup_water&quot;                          
-##  [50] &quot;prep&quot;                               
-##  [51] &quot;prep_other_text&quot;                    
-##  [52] &quot;interest&quot;                           
-##  [53] &quot;depressed&quot;                          
-##  [54] &quot;nervous&quot;                            
-##  [55] &quot;worry&quot;                              
-##  [56] &quot;mentalhealth&quot;                       
-##  [57] &quot;poor_phys_ment30&quot;                   
-##  [58] &quot;anyreport&quot;                          
-##  [59] &quot;hh_infant&quot;                          
-##  [60] &quot;hh_kid&quot;                             
-##  [61] &quot;hh_adult&quot;                           
-##  [62] &quot;hh_elder&quot;                           
-##  [63] &quot;english&quot;                            
-##  [64] &quot;chamorro&quot;                           
-##  [65] &quot;carolinian&quot;                         
-##  [66] &quot;filipino&quot;                           
-##  [67] &quot;language_other&quot;                     
-##  [68] &quot;disability_seeing&quot;                  
-##  [69] &quot;disability_hearing&quot;                 
-##  [70] &quot;disability_moving&quot;                  
-##  [71] &quot;disability_understanding&quot;           
-##  [72] &quot;disability_communicating&quot;           
-##  [73] &quot;disability_selfcare&quot;                
-##  [74] &quot;disability_assistance&quot;              
-##  [75] &quot;disability_mobility_aid&quot;            
-##  [76] &quot;disability_other&quot;                   
-##  [77] &quot;disability_none&quot;                    
-##  [78] &quot;disability_dk&quot;                      
-##  [79] &quot;disability_ref&quot;                     
-##  [80] &quot;needs_medication&quot;                   
-##  [81] &quot;needs_oxygen&quot;                       
-##  [82] &quot;needs_dialysis&quot;                     
-##  [83] &quot;needs_elec_med_equip&quot;               
-##  [84] &quot;needs_home_health&quot;                  
-##  [85] &quot;needs_mobility_equip&quot;               
-##  [86] &quot;needs_other&quot;                        
-##  [87] &quot;needs_none&quot;                         
-##  [88] &quot;no_evac_order&quot;                      
-##  [89] &quot;no_evac_not_necess&quot;                 
-##  [90] &quot;no_evac_receive&quot;                    
-##  [91] &quot;no_evac_notsure_togo&quot;               
-##  [92] &quot;no_evac_roads_damaged&quot;              
-##  [93] &quot;no_evac_transportation&quot;             
-##  [94] &quot;no_evac_tocare_someone&quot;             
-##  [95] &quot;no_evac_care_pet&quot;                   
-##  [96] &quot;no_evac_concern_home&quot;               
-##  [97] &quot;no_evac_concern_safety&quot;             
-##  [98] &quot;no_evac_concern_medical&quot;            
-##  [99] &quot;no_evac_other&quot;                      
-## [100] &quot;no_evac_dk&quot;                         
-## [101] &quot;no_evac_ref&quot;                        
-## [102] &quot;no_evac_notapplicable&quot;              
-## [103] &quot;unsafe_struct_damage&quot;               
-## [104] &quot;unsafe_roof_damage&quot;                 
-## [105] &quot;unsafe_flooding_damage&quot;             
-## [106] &quot;unsafe_mold&quot;                        
-## [107] &quot;unsafe_electrical_hazards&quot;          
-## [108] &quot;unsafe_debris&quot;                      
-## [109] &quot;unsafe_no_reliable_water_supply&quot;    
-## [110] &quot;unsafe_no_funct_toilet_sanitation&quot;  
-## [111] &quot;unsafe_other&quot;                       
-## [112] &quot;unsafe_none&quot;                        
-## [113] &quot;unsafe_dk&quot;                          
-## [114] &quot;unsafe_ref&quot;                         
-## [115] &quot;mold_money&quot;                         
-## [116] &quot;mold_no_ppe&quot;                        
-## [117] &quot;mold_no_cleaning_supplies&quot;          
-## [118] &quot;mold_physically_unable&quot;             
-## [119] &quot;mold_allergies&quot;                     
-## [120] &quot;mold_dont_know_how&quot;                 
-## [121] &quot;mold_time&quot;                          
-## [122] &quot;mold_no_difficulties&quot;               
-## [123] &quot;mold_other&quot;                         
-## [124] &quot;mold_dk&quot;                            
-## [125] &quot;mold_ref&quot;                           
-## [126] &quot;currentelec_utility&quot;                
-## [127] &quot;currentelec_utilitybutoutage&quot;       
-## [128] &quot;currentelec_generator&quot;              
-## [129] &quot;currentelec_solarbattery&quot;           
-## [130] &quot;currentelec_otherbackup&quot;            
-## [131] &quot;currentelec_no&quot;                     
-## [132] &quot;currentelec_dk&quot;                     
-## [133] &quot;currentelec_ref&quot;                    
-## [134] &quot;generator_where_outside20ft&quot;        
-## [135] &quot;generator_where_outsidelessthan20ft&quot;
-## [136] &quot;generator_where_outsidewindow&quot;      
-## [137] &quot;generator_where_garage&quot;             
-## [138] &quot;generator__where_inside&quot;            
-## [139] &quot;generator_where_other&quot;              
-## [140] &quot;generator_where_dk&quot;                 
-## [141] &quot;generator_where_ref&quot;                
-## [142] &quot;pests_mosquitoes&quot;                   
-## [143] &quot;pests_rodents&quot;                      
-## [144] &quot;pests_dogs&quot;                         
-## [145] &quot;pests_other&quot;                        
-## [146] &quot;pests_no&quot;                           
-## [147] &quot;pests_dk&quot;                           
-## [148] &quot;pests_ref&quot;                          
-## [149] &quot;injured_typhoon&quot;                    
-## [150] &quot;injured_recovery&quot;                   
-## [151] &quot;injured_no&quot;                         
-## [152] &quot;injured_dk&quot;                         
-## [153] &quot;injured_ref&quot;                        
-## [154] &quot;medcare_no_closed&quot;                  
-## [155] &quot;medcare_no_transportation&quot;          
-## [156] &quot;medcare_no_cost&quot;                    
-## [157] &quot;medcare_no_appointment&quot;             
-## [158] &quot;medcare_no_medication&quot;              
-## [159] &quot;medcare_no_wheretogo&quot;               
-## [160] &quot;medcare_no_fear&quot;                    
-## [161] &quot;medcare_no_other&quot;                   
-## [162] &quot;medcare_no_dk&quot;                      
-## [163] &quot;medcare_no_ref&quot;                     
-## [164] &quot;info_chcc&quot;                          
-## [165] &quot;info_cnmi&quot;                          
-## [166] &quot;info_radio&quot;                         
-## [167] &quot;info_text&quot;                          
-## [168] &quot;info_whatsapp&quot;                      
-## [169] &quot;info_facebook&quot;                      
-## [170] &quot;info_television&quot;                    
-## [171] &quot;info_websites&quot;                      
-## [172] &quot;info_family&quot;                        
-## [173] &quot;info_church&quot;                        
-## [174] &quot;info_door&quot;                          
-## [175] &quot;info_other&quot;                         
-## [176] &quot;info_limited&quot;                       
-## [177] &quot;info_no&quot;                            
-## [178] &quot;info_dk&quot;                            
-## [179] &quot;info_ref&quot;                           
-## [180] &quot;finantype_lost_a_job&quot;               
-## [181] &quot;finantype_lost_income&quot;              
-## [182] &quot;finantype_diff_paying_basic_needs&quot;  
-## [183] &quot;finantype_diff_paying_house_repairs&quot;
-## [184] &quot;finantype_other&quot;                    
-## [185] &quot;finantype_dk&quot;                       
-## [186] &quot;finantype_ref&quot;                      
-## [187] &quot;backupelec_generator&quot;               
-## [188] &quot;backupelec_solarbattery&quot;            
-## [189] &quot;backupelec_batterybackup&quot;           
-## [190] &quot;backupelec_cooler&quot;                  
-## [191] &quot;backupelec_other&quot;                   
-## [192] &quot;backupelec_none&quot;                    
-## [193] &quot;backupelec_na&quot;                      
-## [194] &quot;backupelec_dk&quot;                      
-## [195] &quot;backupelec_ref&quot;                     
-## [196] &quot;experience_morewater&quot;               
-## [197] &quot;experience_morefood&quot;                
-## [198] &quot;experience_moremeds&quot;                
-## [199] &quot;experience_evacplan&quot;                
-## [200] &quot;experience_obtainedbackup&quot;          
-## [201] &quot;experience_contact&quot;                 
-## [202] &quot;experience_improvedhome&quot;            
-## [203] &quot;experience_supplykit&quot;               
-## [204] &quot;experience_other&quot;                   
-## [205] &quot;experience_nochanges&quot;               
-## [206] &quot;experience_dk&quot;                      
-## [207] &quot;experience_ref&quot;                     
-## [208] &quot;completed&quot;                          
-## [209] &quot;weight&quot;</code></pre>
-<pre><code>## # A tibble: 55 × 8
-##    Variable  Category Frequency Estimated_HH Percent Percent_low Percent_upp
-##    &lt;chr&gt;     &lt;chr&gt;        &lt;int&gt;        &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;
-##  1 hh_infant No              82        15384   92.3        87.8        96.8 
-##  2 hh_infant Yes             10         1283    7.7         3.22       12.2 
-##  3 hh_kid    No              48         9169   55.0        43.6        66.4 
-##  4 hh_kid    Yes             44         7498   45.0        33.6        56.4 
-##  5 hh_adult  No               9         1853   11.1         3.08       19.2 
-##  6 hh_adult  Yes             83        14814   88.9        80.8        96.9 
-##  7 hh_elder  No              64        12304   73.8        63.3        84.3 
-##  8 hh_elder  Yes             28         4364   26.2        15.7        36.7 
-##  9 english   No               6          881    5.29        0.69        9.89
-## 10 english   Yes             86        15786   94.7        90.1        99.3 
-## # ℹ 45 more rows
-## # ℹ 1 more variable: Percent_se &lt;dbl&gt;</code></pre>
-<pre><code>## # A tibble: 185 × 8
-##    Variable      Category Frequency Estimated_HH Percent Percent_low Percent_upp
-##    &lt;chr&gt;         &lt;chr&gt;        &lt;int&gt;        &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;
-##  1 evac          No              61        11727   70.4        58.8        81.9 
-##  2 evac          Yes — a…         6          822    4.93        0.34        9.52
-##  3 evac          Yes — b…        18         2876   17.3         7.41       27.1 
-##  4 evac          Yes — b…         7         1243    7.46        0.11       14.8 
-##  5 no_evac_order No              92        16667  100         100         100   
-##  6 no_evac_not_… No              49         9871   59.2        45.4        73.0 
-##  7 no_evac_not_… Yes             43         6796   40.8        27.0        54.6 
-##  8 no_evac_rece… No              89        16318   97.9        95.5       100.  
-##  9 no_evac_rece… Yes              3          349    2.1        -0.3         4.49
-## 10 no_evac_nots… No              92        16667  100         100         100   
-## # ℹ 175 more rows
-## # ℹ 1 more variable: Percent_se &lt;dbl&gt;</code></pre>
-<pre><code>## # A tibble: 58 × 8
-##    Variable   Category    Frequency Estimated_HH Percent Percent_low Percent_upp
-##    &lt;chr&gt;      &lt;chr&gt;           &lt;int&gt;        &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;
-##  1 supplykit  Yes                75        13681   83.4        75.4        91.5 
-##  2 supplykit  No                 16         2717   16.6         8.5        24.6 
-##  3 water3days 3-6 days           30         5856   35.1        17.3        53.0 
-##  4 water3days 7 days or …        44         8032   48.2        29.7        66.7 
-##  5 water3days DK                  3          484    2.91       -0.19        6   
-##  6 water3days Less than …        12         1992   12.0         1.39       22.5 
-##  7 water3days No stored …         3          303    1.82       -0.93        4.57
-##  8 food3days  3-6 days           27         4810   28.9        18.3        39.4 
-##  9 food3days  7 days or …        49         9238   55.4        44.0        66.8 
-## 10 food3days  DK                  3          493    2.96       -0.88        6.79
-## # ℹ 48 more rows
-## # ℹ 1 more variable: Percent_se &lt;dbl&gt;</code></pre>
-<pre><code>## # A tibble: 20 × 8
-##    Variable  Category     Frequency Estimated_HH Percent Percent_low Percent_upp
-##    &lt;chr&gt;     &lt;fct&gt;            &lt;int&gt;        &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;
-##  1 interest  Not at all          43         8491   51.0        34.2        67.7 
-##  2 interest  Several days        31         4965   29.8        15.6        43.9 
-##  3 interest  More than h…         5         1628    9.77       -3.98       23.5 
-##  4 interest  Nearly ever…        10         1221    7.32        0.67       14.0 
-##  5 interest  DK                   3          361    2.17       -0.42        4.76
-##  6 depressed Not at all          60        11950   71.7        59.6        83.8 
-##  7 depressed Several days        24         3492   21.0         8.35       33.6 
-##  8 depressed More than h…         3          550    3.3        -2.26        8.86
-##  9 depressed Nearly ever…         3          433    2.6        -0.36        5.55
-## 10 depressed DK                   2          242    1.45       -0.75        3.66
-## 11 nervous   Not at all          60        10510   63.1        49.7        76.4 
-## 12 nervous   Several days        22         4352   26.1        12.6        39.7 
-## 13 nervous   More than h…         4          666    4          -1.58        9.57
-## 14 nervous   Nearly ever…         3          332    1.99       -0.29        4.27
-## 15 nervous   DK                   3          806    4.84       -2.31       12.0 
-## 16 worry     Not at all          58        10716   64.3        49.4        79.2 
-## 17 worry     Several days        24         4487   26.9        11.6        42.3 
-## 18 worry     More than h…         3          619    3.71       -0.65        8.07
-## 19 worry     Nearly ever…         5          603    3.62       -0.07        7.31
-## 20 worry     REF                  2          242    1.45       -0.75        3.66
-## # ℹ 1 more variable: Percent_se &lt;dbl&gt;</code></pre>
+##   `Item/Question`                                   median median_LCI median_UCI
+##   &lt;chr&gt;                                              &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;
+## 1 Q1. How many people currently live in your house…      3          3          4</code></pre>
+<pre><code>## # A tibble: 64 × 9
+##    `Item/Question` Variable  Category Frequency Estimated_HH Percent Percent_low
+##    &lt;chr&gt;           &lt;chr&gt;     &lt;chr&gt;        &lt;int&gt;        &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt;
+##  1 &lt;NA&gt;            evac_oth… No need…         1          134   42.9      -409.  
+##  2 &lt;NA&gt;            evac_oth… Stuck i…         1          179   57.1      -394.  
+##  3 &lt;NA&gt;            hh_lt2yr  0               82        15384   92.3        87.8 
+##  4 &lt;NA&gt;            hh_lt2yr  1                8         1078    6.47        2.29
+##  5 &lt;NA&gt;            hh_lt2yr  2                2          205    1.23       -0.57
+##  6 &lt;NA&gt;            hh_2to17… 0               48         9169   55.0        43.6 
+##  7 &lt;NA&gt;            hh_2to17… 1               23         3705   22.2        12.7 
+##  8 &lt;NA&gt;            hh_2to17… 2               13         2144   12.9         4.18
+##  9 &lt;NA&gt;            hh_2to17… 3                6         1261    7.57        0.42
+## 10 &lt;NA&gt;            hh_2to17… 4                1          269    1.61       -1.84
+## # ℹ 54 more rows
+## # ℹ 2 more variables: Percent_upp &lt;dbl&gt;, Percent_se &lt;dbl&gt;</code></pre>
+<pre><code>## # A tibble: 183 × 9
+##    `Item/Question`  Variable Category Frequency Estimated_HH Percent Percent_low
+##    &lt;chr&gt;            &lt;chr&gt;    &lt;chr&gt;        &lt;int&gt;        &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt;
+##  1 R1. Did anyone … evac     Yes — b…        18         2876   17.3         7.41
+##  2 R1. Did anyone … evac     Yes — a…         6          822    4.93        0.34
+##  3 R1. Did anyone … evac     Yes — b…         7         1243    7.46        0.11
+##  4 R1. Did anyone … evac     No              61        11727   70.4        58.8 
+##  5 Q5. Does anyone… needs_n… No              49         8495   51.0        35.0 
+##  6 Q5. Does anyone… needs_n… Yes             43         8172   49.0        33.1 
+##  7 R2. If anyone i… no_evac… No              92        16667  100         100   
+##  8 R2. If anyone i… no_evac… No              49         9871   59.2        45.4 
+##  9 R2. If anyone i… no_evac… Yes             43         6796   40.8        27.0 
+## 10 R2. If anyone i… no_evac… No              89        16318   97.9        95.5 
+## # ℹ 173 more rows
+## # ℹ 2 more variables: Percent_upp &lt;dbl&gt;, Percent_se &lt;dbl&gt;</code></pre>
+<pre><code>## # A tibble: 57 × 9
+##    `Item/Question`  Variable Category Frequency Estimated_HH Percent Percent_low
+##    &lt;chr&gt;            &lt;chr&gt;    &lt;chr&gt;        &lt;int&gt;        &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt;
+##  1 P1. Does your h… supplyk… Yes             75        13681   83.4        75.4 
+##  2 P1. Does your h… supplyk… No              16         2717   16.6         8.5 
+##  3 P2. If your wat… water3d… No stor…         3          303    1.82       -0.93
+##  4 P2. If your wat… water3d… Less th…        12         1992   12.0         1.39
+##  5 P2. If your wat… water3d… 3-6 days        30         5856   35.1        17.3 
+##  6 P2. If your wat… water3d… 7 days …        44         8032   48.2        29.7 
+##  7 P2. If your wat… water3d… DK               3          484    2.91       -0.19
+##  8 P3. About how m… food3da… No none…         4          519    3.11        0.02
+##  9 P3. About how m… food3da… Less th…         9         1607    9.64        1.62
+## 10 P3. About how m… food3da… 3-6 days        27         4810   28.9        18.3 
+## # ℹ 47 more rows
+## # ℹ 2 more variables: Percent_upp &lt;dbl&gt;, Percent_se &lt;dbl&gt;</code></pre>
+<pre><code>## # A tibble: 20 × 9
+##    `Item/Question`  Variable Category Frequency Estimated_HH Percent Percent_low
+##    &lt;chr&gt;            &lt;chr&gt;    &lt;chr&gt;        &lt;int&gt;        &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt;
+##  1 I1a. Over the l… interest Not at …        43         8491   51.0        34.2 
+##  2 I1a. Over the l… interest Several…        31         4965   29.8        15.6 
+##  3 I1a. Over the l… interest More th…         5         1628    9.77       -3.98
+##  4 I1a. Over the l… interest Nearly …        10         1221    7.32        0.67
+##  5 I1a. Over the l… interest DK               3          361    2.17       -0.42
+##  6 I1b. Over the l… depress… Not at …        60        11950   71.7        59.6 
+##  7 I1b. Over the l… depress… Several…        24         3492   21.0         8.35
+##  8 I1b. Over the l… depress… More th…         3          550    3.3        -2.26
+##  9 I1b. Over the l… depress… Nearly …         3          433    2.6        -0.36
+## 10 I1b. Over the l… depress… DK               2          242    1.45       -0.75
+## 11 I2a. Over the l… nervous  Not at …        60        10510   63.1        49.7 
+## 12 I2a. Over the l… nervous  Several…        22         4352   26.1        12.6 
+## 13 I2a. Over the l… nervous  More th…         4          666    4          -1.58
+## 14 I2a. Over the l… nervous  Nearly …         3          332    1.99       -0.29
+## 15 I2a. Over the l… nervous  DK               3          806    4.84       -2.31
+## 16 I2b. Over the l… worry    Not at …        58        10716   64.3        49.4 
+## 17 I2b. Over the l… worry    Several…        24         4487   26.9        11.6 
+## 18 I2b. Over the l… worry    More th…         3          619    3.71       -0.65
+## 19 I2b. Over the l… worry    Nearly …         5          603    3.62       -0.07
+## 20 I2b. Over the l… worry    REF              2          242    1.45       -0.75
+## # ℹ 2 more variables: Percent_upp &lt;dbl&gt;, Percent_se &lt;dbl&gt;</code></pre>
 </div>
 </div>
 

@@ -33,7 +33,7 @@ mental_health_4 <- readRDS(here("data/mental_health_table.rds"))
 ```{r}
 # Selecting which variables to display on the table
 tbl <- recovery_2 %>%
-    mutate(
+  mutate(
     CI = sprintf("(%.1f, %.1f)",
                  Percent_low,
                  Percent_upp)
@@ -44,24 +44,103 @@ tbl <- recovery_2 %>%
     Frequency,
     Estimated_HH,
     Percent,
-    Percent_low,
-    Percent_upp
+    CI
   )
 
 # Kable extra table
-kbl(
-  tbl %>% select(-Variable),
-  booktabs = TRUE,
-  col.names = c(
-    "Category",
-    "Frequency",
-    "Estimated HH",
-    "Percent",
-    "95% CI"
-  ),
-  align = c("l", "r", "r", "r", "c")
-) %>%
+tbl %>%
+  kbl(
+    booktabs = TRUE,
+    align = c("l", "l", "r", "r", "r", "c")
+  ) %>%
+  collapse_rows(
+    columns = 1,
+    valign = "top"
+  ) %>%
   kable_styling(
     full_width = FALSE
+  )
+
+# Question lookup
+question_lookup <- tibble::tribble(
+  ~Variable, ~Question,
+  
+  #### A. Evacuation and displacement ####
+  # R1
+  "evac", "Did anyone in your household evacuate because of the typhoons or their aftermath?",
+  
+  # R2
+  "evac_reason", "If anyone in your household did not evacuate before a typhoon, what were the main reasons?",
+  
+  #### B. Housing Recovery #### 
+  # R3
+  "safety", "Since the typhoons, do any of the following make your home unsafe to live in?",
+  
+  #### C. Mold and environmental conditions ####
+  # R4
+  "mold", "Since the typhoons, has your household seen visible mold or smelled a moldy/musty odor in your home?",
+  
+  # R4a
+  "mold_current", "If yes, does your home currently have visible mold or a moldy/musty smell?",
+  
+  # R4b
+  "mold_barriers", "What, if anything, made it difficult for your household to clean up mold or get rid of a musty smell in your home?",
+  
+  #### D. Electricity and environmental health ####
+  # R5
+  "electricity", "Does your household currently have electricity?",
+  
+  # R6
+  "generator", "Has your household used a generator since the typhoons?",
+  
+  # R6a
+  "gener_where", "Where was the generator operated?",
+  
+  # R7 
+  "carbon_monoxide", "Does your household currently have a working carbon monoxide detector?",
+  
+  #### F. Environmental health and vectors #### 
+  # R8
+  "pests", "Since the typhoons, have you noticed more of any of the following in or around your home?",
+  
+  # R9
+  ""
+)
+
+# join it
+recovery_2 <- recovery_2 %>%
+  left_join(question_lookup, by = "Variable")
+
+
+# Kable extra
+recovery_2 %>%
+  select(
+    Question,
+    Category,
+    Frequency,
+    Estimated_HH,
+    Percent,
+    CI
+  ) %>%
+  kbl(
+    booktabs = TRUE,
+    col.names = c(
+      "Question",
+      "Response",
+      "Frequency",
+      "Estimated HH",
+      "Percent",
+      "95% CI"
+    ),
+    digits = 1,
+    align = c("l", "l", "r", "r", "r", "c")
+  ) %>%
+  collapse_rows(
+    columns = 1,
+    valign = "top"
+  ) %>%
+  kable_styling(
+    full_width = FALSE,
+    position = "left"
   )
 ```

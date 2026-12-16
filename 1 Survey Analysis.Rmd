@@ -80,7 +80,9 @@ summarize_factor <- function(var_name) {
     by = join_by(Variable == `Rename Variable`)
   ) %>% 
   relocate(`Item/Question`) %>% 
-    mutate(Variable = `Rename Answers`) %>% 
+    mutate(Category = 
+             case_when(!(Variable %in% c("evac","mold","mold_current","generator","carbon_monoxide","medcare","finan"))~`Rename Answers`,
+                         TRUE ~ Category)) %>% 
     select(-`Rename Answers`)
 }
 

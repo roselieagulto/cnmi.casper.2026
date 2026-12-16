@@ -92,15 +92,17 @@ summarize_numeric <- function(var_name) {
 # Means
 numeric_vars <- c("hh_size")
 
-mean_table <- map(numeric_vars, summarize_numeric) %>%
+median_table <- map(numeric_vars, summarize_numeric) %>%
   list_rbind()
-mean_table
+median_table
 
 
 ```
 
 ```{r demog}
 # Household Profile -----------------------------------------------------------------
+colnames(casper_2026)
+
 # List of categorical variables to summarize
 hh_profile_vars <- names(casper_2026[14:18])
 

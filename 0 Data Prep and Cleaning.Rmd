@@ -15,10 +15,10 @@ When starting in R, you will need to install packages that provide additional fu
 
 ```{r}
 # Install packages
-install.packages("tidyverse") # tidyverse includes several key packages like dplyr, tidyr, readr, stringr, forcats, ggplot2, etc. Some of these packages are necessary for data cleaning
-install.packages("lubridate") # This is used to change the data type for dates
-install.packages("readr")#to import csv data
-install.packages("readxl")#to import xlsx files
+# install.packages("tidyverse") # tidyverse includes several key packages like dplyr, tidyr, readr, stringr, forcats, ggplot2, etc. Some of these packages are necessary for data cleaning
+# install.packages("lubridate") # This is used to change the data type for dates
+# install.packages("readr")#to import csv data
+# install.packages("readxl")#to import xlsx files
 
 # Load libraries
 library(tidyverse)
@@ -126,6 +126,7 @@ casper_datatype <- casper_rename %>%
     interview_date = as.Date(interview_date, format = "%m/%d/%Y"),
     
     # Factor
+    survey_number = as.factor(survey_number),
     cluster = as.factor(cluster),
     disability = as.factor(disability),
     evac = as.factor(evac),
@@ -148,7 +149,6 @@ casper_datatype <- casper_rename %>%
     electricity = as.factor(electricity),
 
     # Integer
-    cluster = as.numeric(cluster),
     hh_size = as.integer(hh_size),
     hh_lt2yr = as.integer(hh_infant),
     hh_2to17yr = as.integer(hh_kid),

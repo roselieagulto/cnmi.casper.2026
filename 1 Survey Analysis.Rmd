@@ -26,12 +26,16 @@ library(here)
 library(openxlsx)
 library(srvyr)
 library(tidyverse)
+library(readxl)
 
 ```
 
 ```{r}
 # Load data
 casper_2026 <- readRDS(here("data/casper_2026_weighted.rds"))
+
+#import codebook
+CNMI_CASPER_Codebook <- read_excel("CNMI_CASPER_Codebook.xlsx")
 
 # Convert to srvyr design
 srv_design <- as_survey_design(casper_2026,
@@ -66,7 +70,9 @@ summarize_factor <- function(var_name) {
       Percent = round(survey_mean(vartype = c("ci", "se"), na.rm = TRUE) * 100, 2)) %>%
     # lists var_names in a column called category
     mutate(Variable = var_name, Category = .data[[var_name]]) %>%
-    select(Variable, Category, Frequency, Estimated_HH, Percent, Percent_low, Percent_upp, Percent_se)
+    select(Variable, Category, Frequency, Estimated_HH, Percent, Percent_low, Percent_upp, Percent_se) %>% 
+
+    mutate(Category = as.character(Category))
 }
 
 # Function for getting summaries of numerics
@@ -99,6 +105,7 @@ median_table <- map(numeric_vars, summarize_numeric) %>%
     select(`Rename Variable`, `Item/Question`),
     by = join_by(Variable == `Rename Variable`)
   ) %>% 
+  select(-Variable) %>% 
   relocate(`Item/Question`)
 median_table
 
@@ -162,9 +169,6 @@ mental_health_table <- map(mental_health_vars, summarize_factor) %>%
   relocate(`Item/Question`)
 
 mental_health_table
-
-
-
 
 #combine tables into one with each on a different sheet
 # 1. Put your individual summary tables into a named list

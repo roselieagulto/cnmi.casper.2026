@@ -73,7 +73,7 @@ summarize_factor <- function(var_name) {
 summarize_numeric <- function(var_name) {
   median_results <- srv_design %>%
     summarize(
-      median = survey_quantile(.data[[var_name]], quantiles = 0.5, na.rm = TRUE, vartype = "ci")
+      median = survey_quantile(.data[[var_name]], quantiles = 0.5, na.rm = FALSE, vartype = "ci")
     )
   
   tibble(

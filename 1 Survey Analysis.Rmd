@@ -76,10 +76,12 @@ summarize_factor <- function(var_name) {
     #add in questions for each response
     left_join(
     CNMI_CASPER_Codebook %>% 
-    select(`Rename Variable`, `Item/Question`),
+    select(`Rename Variable`, `Item/Question`, `Rename Answers`),
     by = join_by(Variable == `Rename Variable`)
   ) %>% 
-  relocate(`Item/Question`)
+  relocate(`Item/Question`) %>% 
+    mutate(Variable = `Rename Answers`) %>% 
+    select(-`Rename Answers`)
 }
 
 # Function for getting summaries of numerics
@@ -125,9 +127,8 @@ median_table
 hh_profile_vars <- names(casper_2026[60:84])
 
 hh_profile_table <- map(hh_profile_vars, summarize_factor) %>%
-  list_rbind() %>% 
-  filter(Category == "Yes") %>% 
-  mutate(Category = Variable)
+  list_rbind()
+
 hh_profile_table
 
 # Recovery questions

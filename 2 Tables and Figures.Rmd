@@ -109,6 +109,7 @@ CNMI_CASPER_Codebook <- read_excel("CNMI_CASPER_Codebook.xlsx")
 
 ## Table 2. Household Profile Variables
 ```{r}
+
 # Selecting hh variables to display on the table
 tbl_hh <- hh_profile_1 %>%
   filter(Category == "Yes") %>% #only keep responses that say yes
@@ -139,7 +140,9 @@ tbl_hh %>%
   ) %>%
   kable_styling(
     full_width = FALSE
-  )
+    ) %>% 
+    column_spec(5, extra_css = "white-space: nowrap;") %>% 
+  row_spec(0:22, extra_css = "border-bottom: 1px solid black;")
 ```
 
 ## Table 3. Recovery Variables 
@@ -178,8 +181,10 @@ tbl_recov %>%
     valign = "top"
   ) %>%
   kable_styling(
-    full_width = FALSE
-  )
+    full_width = FALSE) %>% 
+  column_spec(5, extra_css = "white-space: nowrap;")%>% 
+  row_spec(0:85, extra_css = "border-bottom: 1px solid black;")
+  
 
 ```
 
@@ -222,7 +227,9 @@ tbl_prep %>%
   ) %>%
   kable_styling(
     full_width = FALSE
-  )
+  )%>% 
+  column_spec(5, extra_css = "white-space: nowrap;")%>% 
+  row_spec(0:32, extra_css = "border-bottom: 1px solid black;")
 ```
 
 ## Table 5. Mental Health Variables 
@@ -257,6 +264,8 @@ tbl_ment %>%
   ) %>%
   kable_styling(
     full_width = FALSE
-  )
+  )%>% 
+  column_spec(5, extra_css = "white-space: nowrap;")%>% 
+  row_spec(0:20, extra_css = "border-bottom: 1px solid black;")
 ```
 

@@ -102,7 +102,7 @@ casper_datatype <- casper_rename %>%
     disability_other_text = as.character(disability_other_text),
     needs = as.character(needs),
     evac_reason = as.character(evac_reason),
-    evac_other_text = as.character(evac_other_text),
+    evac_other_text = as.character(no_evac_other_text),
     safety_other_text = as.character(safety_other_text),
     mold_barriers = as.character(mold_barriers),
     mold_other_text = as.character(mold_other_text),
@@ -148,12 +148,12 @@ casper_datatype <- casper_rename %>%
     electricity = as.factor(electricity),
 
     # Integer
-    survey_number = as.integer(survey_number),
+    cluster = as.numeric(cluster),
     hh_size = as.integer(hh_size),
-    hh_lt2yr = as.integer(hh_lt2yr),
-    hh_2to17yr = as.integer(hh_2to17yr),
-    hh_18to64yr = as.integer(hh_18to64yr),
-    hh_65plus = as.integer(hh_65plus),
+    hh_lt2yr = as.integer(hh_infant),
+    hh_2to17yr = as.integer(hh_kid),
+    hh_18to64yr = as.integer(hh_adult),
+    hh_65plus = as.integer(hh_elder),
     mentalhealth = as.integer(mentalhealth)
 )
 
@@ -430,9 +430,9 @@ casper_factor <- casper_factor %>%
     evac = factor(
       evac,
       levels = c(
-        "Yes - before a typhoon",
-        "Yes - after a typhoon",
-        "Yes - both before and after a typhoon",
+        "Yes — before a typhoon",
+        "Yes — after a typhoon",
+        "Yes — both before and after a typhoon",
         "No",
         "DK",
         "REF")),

@@ -5,3 +5,63 @@ date: "2026-12-01"
 output: html_document
 ---
 
+# 2 Tables and Figures
+
+## Setup
+
+```{r}
+# Load packages
+install.packages("kableExtra")
+install.packages("here")
+
+# Load libraries
+library(kableExtra)
+library(tidyverse)
+library(here)
+library(dplyr)
+
+# Load data
+casper_2026 <- readRDS(here("data/casper_2026_weighted.rds"))
+hh_profile_1<- readRDS(here("data/hh_profile_table.rds"))
+recovery_2<- readRDS(here("data/recovery_table.rds"))
+preparedness_3 <- readRDS(here("data/preparedness_table.rds"))
+mental_health_4 <- readRDS(here("data/mental_health_table.rds"))
+```
+
+## Create table
+
+```{r}
+# Selecting which variables to display on the table
+tbl <- recovery_2 %>%
+    mutate(
+    CI = sprintf("(%.1f, %.1f)",
+                 Percent_low,
+                 Percent_upp)
+  ) %>%
+  select(
+    Variable,
+    Category,
+    Frequency,
+    Estimated_HH,
+    Percent,
+    Percent_low,
+    Percent_upp
+  )
+
+# Kable extra table
+kbl(
+  tbl %>% select(-Variable),
+  booktabs = TRUE,
+  col.names = c(
+    "Category",
+    "Frequency",
+    "Estimated HH",
+    "Percent",
+    "95% CI"
+  ),
+  align = c("l", "r", "r", "r", "c")
+) %>%
+  kable_styling(
+    full_width = FALSE
+  )
+```

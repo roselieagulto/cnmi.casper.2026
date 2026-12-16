@@ -1,18 +1,24 @@
 ---
-title: "2 Tables and Figures"
-author: "Roselie Agulto"
-date: "2026-12-01"
+title: "CNMI 2026 Preparedness CASPER Final Report"
+subtitle: "Saipan, Rota, & Tinian"
+author: ""
+date: "`r Sys.Date()`"
 output: html_document
 ---
 
-# 2 Tables and Figures
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,     # Hides all R code
+  message = FALSE,  # Hides package loading messages
+  warning = FALSE   # Hides warning text
+)
+```
 
-## Setup
 
 ```{r}
 # Load packages
-install.packages("kableExtra")
-install.packages("here")
+# install.packages("kableExtra")
+# install.packages("here")
 
 # Load libraries
 library(kableExtra)
@@ -27,9 +33,12 @@ recovery_2<- readRDS(here("data/recovery_table.rds"))
 preparedness_3 <- readRDS(here("data/preparedness_table.rds"))
 mental_health_4 <- readRDS(here("data/mental_health_table.rds"))
 ```
+# Household Profile Variables Table
+```{r}
 
-## Create table
+```
 
+# Recovery Variables Table
 ```{r}
 # Selecting which variables to display on the table
 tbl <- recovery_2 %>%
@@ -62,85 +71,43 @@ tbl %>%
   )
 
 # Question lookup
-question_lookup <- tibble::tribble(
-  ~Variable, ~Question,
-  
-  #### A. Evacuation and displacement ####
-  # R1
-  "evac", "Did anyone in your household evacuate because of the typhoons or their aftermath?",
-  
-  # R2
-  "evac_reason", "If anyone in your household did not evacuate before a typhoon, what were the main reasons?",
-  
-  #### B. Housing Recovery #### 
-  # R3
-  "safety", "Since the typhoons, do any of the following make your home unsafe to live in?",
-  
-  #### C. Mold and environmental conditions ####
-  # R4
-  "mold", "Since the typhoons, has your household seen visible mold or smelled a moldy/musty odor in your home?",
-  
-  # R4a
-  "mold_current", "If yes, does your home currently have visible mold or a moldy/musty smell?",
-  
-  # R4b
-  "mold_barriers", "What, if anything, made it difficult for your household to clean up mold or get rid of a musty smell in your home?",
-  
-  #### D. Electricity and environmental health ####
-  # R5
-  "electricity", "Does your household currently have electricity?",
-  
-  # R6
-  "generator", "Has your household used a generator since the typhoons?",
-  
-  # R6a
-  "gener_where", "Where was the generator operated?",
-  
-  # R7 
-  "carbon_monoxide", "Does your household currently have a working carbon monoxide detector?",
-  
-  #### F. Environmental health and vectors #### 
-  # R8
-  "pests", "Since the typhoons, have you noticed more of any of the following in or around your home?",
-  
-  # R9
-  ""
-)
-
-# join it
-recovery_2 <- recovery_2 %>%
-  left_join(question_lookup, by = "Variable")
 
 
-# Kable extra
-recovery_2 %>%
-  select(
-    Question,
-    Category,
-    Frequency,
-    Estimated_HH,
-    Percent,
-    CI
-  ) %>%
-  kbl(
-    booktabs = TRUE,
-    col.names = c(
-      "Question",
-      "Response",
-      "Frequency",
-      "Estimated HH",
-      "Percent",
-      "95% CI"
-    ),
-    digits = 1,
-    align = c("l", "l", "r", "r", "r", "c")
-  ) %>%
-  collapse_rows(
-    columns = 1,
-    valign = "top"
-  ) %>%
-  kable_styling(
-    full_width = FALSE,
-    position = "left"
-  )
+
+# # join it
+# recovery_2 <- recovery_2 %>%
+#   left_join(question_lookup, by = "Variable")
+# 
+# 
+# # Kable extra
+# recovery_2 %>%
+#   select(
+#     Question,
+#     Category,
+#     Frequency,
+#     Estimated_HH,
+#     Percent,
+#     CI
+#   ) %>%
+#   kbl(
+#     booktabs = TRUE,
+#     col.names = c(
+#       "Question",
+#       "Response",
+#       "Frequency",
+#       "Estimated HH",
+#       "Percent",
+#       "95% CI"
+#     ),
+#     digits = 1,
+#     align = c("l", "l", "r", "r", "r", "c")
+#   ) %>%
+#   collapse_rows(
+#     columns = 1,
+#     valign = "top"
+#   ) %>%
+#   kable_styling(
+#     full_width = FALSE,
+#     position = "left"
+#   )
 ```

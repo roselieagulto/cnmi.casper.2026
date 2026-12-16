@@ -1,17 +1,17 @@
 ---
 title: "0 Data Prep and Cleaning"
-author: "Roselie Agulto"
+author: "Roselie Agulto, Jamie Humphrey"
 date: "2026-11-30"
 output: html_document
 ---
 
 # 0 Data Prep and Cleaning
 
-Before starting, ensure that you are using the correct data set (not the one shown on the example below). Update the code as needed based on the variables from that correct data set.
+Before starting, ensure that you are using the correct data set.
 
 ## Install and load libraries
 
-When starting in R, you will need to install packages that provide additional functions and tools. You only need to install a package once on your computer (unless you update or reinstall R). To use the functions from those packages in an R session, you must load the package using `library()`. Loading the package must be done each time you start a new R session.
+When starting in R, you will need to install packages that provide additional functions and tools. You only need to install a package once on your computer (unless you update or re-install R). To use the functions from those packages in an R session, you must load the package using `library()`. Loading the package must be done each time you start a new R session. After installing packages the first time, it's helpful to comment out this part of the code so that you don't force R to reinstall each session. Comment out by highlighting the code you want, and simultaneously selecting Ctrl + Shift + c
 
 ```{r}
 # Install packages
@@ -29,7 +29,7 @@ library(readxl)
 
 ## Load data
 
-First, set the working directory, which specifies the file path where R will look for files and save outputs. Once the working directory is set, you do not need to repeatedly copy and paste the full file path. Instead, you can simply reference files within that folder using their file names. See the example below for how to load the raw CSV data. Ensure that you are working with a CSV file instead of Excel, both can be used, but for this example, I am pulling a CSV file, therefore, I am using read.csv.
+First, ensure the working directory is the location where this document exists. Check working directory by typing getwd() into the Console (below the script). If the file path is correct, proceed. If not, set the correct work directory. Once the working directory is set, you do not need to repeatedly copy and paste the full file path. Instead, you can simply reference files within that folder using their file names. See the example below for how to load the raw CSV data. Ensure that you are working with a CSV file instead of Excel, both can be used, but for this example, I am pulling a CSV file, therefore, I am using read.csv. I am also importing a codebook. This defines each variable and connects each question with it's answer choices, and renames variables and answer choices for the final report.
 
 ```{r}
 # Load the CSV raw data and name it 
@@ -42,14 +42,36 @@ CNMI_CASPER_Codebook <- read_excel("CNMI_CASPER_Codebook.xlsx")
 
 ## Rename variables
 
-When you download the raw data, the variable names may be system-generated, abbreviated, or difficult to interpret. Renaming variables allows you to create names that are easier to understand, type, remember, and use during data cleaning and analysis.
+When you download the raw data, the variable names may be system-generated, abbreviated, or difficult to interpret. Renaming variables allows you to create names that are easier to understand, type, remember, and use during data cleaning and analysis. We are using the codebook we created to rename the variable names in a way that is easier to understand and standardized.
+
+This R code creates a **named character vector** called `lookup` that acts like a dictionary to map your raw variable names to your clean, renamed variable names.
 
 ```{r}
-colnames(casperraw_data) #to look at variable names
-
 # Build lookup: names = raw_var, values = new_var
 lookup <- setNames(CNMI_CASPER_Codebook$`Rename Variable`, CNMI_CASPER_Codebook$`Raw Variables`)
+```
 
+This R code creates a new dataset called **`casper_rename`** by renaming the columns of `casperraw_data` using a `lookup` reference (such as a named vector built from a codebook), while safely keeping the original names for any unmatched or blank entries.
+
+**How It Works Step-by-Step**
+
+-   **`casper_rename <- casperraw_data |>`**\
+    Takes your original dataframe (`casperraw_data`), passes it forward using the base R pipe (`|>`), and saves the final output into a new object called `casper_rename`.
+
+-   **`rename_with(.fn = function(col_names) { ... })`**\
+    A `dplyr` function that passes all column names of the dataframe as a character vector (`col_names`) into a custom renaming function.
+
+-   **`matched <- lookup[col_names]`**\
+    Looks up each existing column name inside the `lookup` object (which is expected to be a named vector like `c(old_name = "new_name")`). If a column name doesn't exist in `lookup`, R returns `NA` for that position.
+
+-   **`ifelse(!is.na(matched) & matched != "", matched, col_names)`**\
+    Checks each matched result to ensure it is neither `NA` (not found in the codebook) nor an empty string `""` (found in the codebook, but no new name was provided).
+
+    -   If a valid new name exists, it uses **`matched`**.
+
+    -   Otherwise, it falls back to the original **`col_names`** so you don't end up with `NA` or blank column headers.
+
+```{r}
 # Rename variables using codebook
 casper_rename <- casperraw_data |>
   rename_with(
@@ -60,8 +82,9 @@ casper_rename <- casperraw_data |>
     }
   )
 
-# Review the variables that was renamed and check if some were missed
+# Review the variables that was renamed (double check to see if any were missed and still have the old naming format)
 names(casper_rename)
+
 ```
 
 ## Change data types
@@ -169,6 +192,17 @@ Some of these variables have already been created for you as examples. Refer to 
 
 ```{r}
 # Create the new variables for questions that are check-all-that-apply
+
+
+
+
+
+
+
+
+
+
+
 casper_cat <- casper_datatype %>%
   mutate(
  

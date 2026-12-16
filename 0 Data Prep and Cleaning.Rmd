@@ -150,10 +150,10 @@ casper_datatype <- casper_rename %>%
 
     # Integer
     hh_size = as.integer(hh_size),
-    hh_lt2yr = as.integer(hh_infant),
-    hh_2to17yr = as.integer(hh_kid),
-    hh_18to64yr = as.integer(hh_adult),
-    hh_65plus = as.integer(hh_elder),
+    hh_infant = as.integer(hh_infant),
+    hh_kid = as.integer(hh_kid),
+    hh_adult = as.integer(hh_adult),
+    hh_elder = as.integer(hh_elder),
     mentalhealth = as.integer(mentalhealth)
 )
 
@@ -173,10 +173,10 @@ casper_cat <- casper_datatype %>%
   mutate(
  
     # HH age group: Q2: How many household members are in each age group, including     yourself?
-    hh_infant = if_else(hh_lt2yr > 0, "Yes", "No"),
-    hh_kid = if_else(hh_2to17yr > 0, "Yes", "No"),
-    hh_adult = if_else(hh_18to64yr > 0, "Yes", "No"),
-    hh_elder = if_else(hh_65plus > 0, "Yes", "No"),
+    hh_infant = if_else(hh_infant > 0, "Yes", "No"),
+    hh_kid = if_else(hh_kid > 0, "Yes", "No"),
+    hh_adult = if_else(hh_adult > 0, "Yes", "No"),
+    hh_elder = if_else(hh_elder > 0, "Yes", "No"),
 
     # Language: Q3. What languages are used in your household? Check all that apply
     

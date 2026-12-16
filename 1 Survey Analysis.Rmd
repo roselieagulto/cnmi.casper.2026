@@ -71,8 +71,15 @@ summarize_factor <- function(var_name) {
     # lists var_names in a column called category
     mutate(Variable = var_name, Category = .data[[var_name]]) %>%
     select(Variable, Category, Frequency, Estimated_HH, Percent, Percent_low, Percent_upp, Percent_se) %>% 
-
-    mutate(Category = as.character(Category))
+    mutate(Category = as.character(Category)) %>% 
+    
+    #add in questions for each response
+    left_join(
+    CNMI_CASPER_Codebook %>% 
+    select(`Rename Variable`, `Item/Question`),
+    by = join_by(Variable == `Rename Variable`)
+  ) %>% 
+  relocate(`Item/Question`)
 }
 
 # Function for getting summaries of numerics
@@ -115,59 +122,33 @@ median_table
 ```{r demog}
 # Household Profile -----------------------------------------------------------------
 # List of categorical variables to summarize
-hh_profile_vars <- names(casper_2026[59:87])
+hh_profile_vars <- names(casper_2026[60:84])
 
 hh_profile_table <- map(hh_profile_vars, summarize_factor) %>%
   list_rbind() %>% 
-  left_join(
-    CNMI_CASPER_Codebook %>% 
-    select(`Rename Variable`, `Item/Question`),
-    by = join_by(Variable == `Rename Variable`)
-  ) %>% 
-  relocate(`Item/Question`)
-
+  filter(Category == "Yes") %>% 
+  mutate(Category = Variable)
 hh_profile_table
 
 # Recovery questions
 recovery_vars <- c("evac",names(casper_2026[88:102]),names(casper_2026[103:114]),"mold","mold_current",names(casper_2026[115:133]),"generator",names(casper_2026[134:141]),"carbon_monoxide",names(casper_2026[142:153]),"medcare",names(casper_2026[154:179]),"finan",names(casper_2026[180:186]))
                    
 recovery_table <- map(recovery_vars, summarize_factor) %>%
-  list_rbind() %>% 
-  left_join(
-    CNMI_CASPER_Codebook %>% 
-    select(`Rename Variable`, `Item/Question`),
-    by = join_by(Variable == `Rename Variable`)
-  ) %>% 
-  relocate(`Item/Question`)
-
+  list_rbind() 
 recovery_table
 
 # Preparedness for next emergency
-preparedness_vars <- names(casper_2026[c(43:46,187:195,49,196:207)])
+preparedness_vars <- names(casper_2026[c(43:46,187:195,49,196:203)])
 
 preparedness_table <- map(preparedness_vars, summarize_factor) %>%
-  list_rbind() %>% 
-  left_join(
-    CNMI_CASPER_Codebook %>% 
-    select(`Rename Variable`, `Item/Question`),
-    by = join_by(Variable == `Rename Variable`)
-  ) %>% 
-  relocate(`Item/Question`)
-
+  list_rbind() 
 preparedness_table
 
 # Mental Health
 mental_health_vars <- names(casper_2026[52:55])
 
 mental_health_table <- map(mental_health_vars, summarize_factor) %>%
-  list_rbind() %>% 
-  left_join(
-    CNMI_CASPER_Codebook %>% 
-    select(`Rename Variable`, `Item/Question`),
-    by = join_by(Variable == `Rename Variable`)
-  ) %>% 
-  relocate(`Item/Question`)
-
+  list_rbind() 
 mental_health_table
 
 #combine tables into one with each on a different sheet

@@ -13,6 +13,12 @@ knitr::opts_chunk$set(
   warning = FALSE   # Hides warning text
 )
 ```
+# Maps
+```{r, out.width="60%", fig.align="center", fig.cap="Optional Image Caption"}
+knitr::include_graphics("maps/xxx.png")
+```
+
+
 
 # Summary
 Completed Surveys: ###

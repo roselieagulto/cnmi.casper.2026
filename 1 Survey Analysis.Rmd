@@ -180,18 +180,28 @@ summarize_factor <- function(var_name) {
     select(-`Rename Answers`)
 }
 
+
+
 # Function for getting summaries of numerics
-summarize_numeric <- function(var_name) {
+summarize_numeric <- function(var_name, na_rm = TRUE) {
+  mean_results <- srv_design %>%
+    summarize(
+      mean = survey_mean(.data[[var_name]], na.rm = TRUE, vartype = "ci")
+    )
+
   median_results <- srv_design %>%
     summarize(
-      median = survey_quantile(.data[[var_name]], quantiles = 0.5, na.rm = FALSE, vartype = "ci")
+      median = survey_quantile(.data[[var_name]], quantiles = 0.5, na.rm = TRUE, vartype = "ci")
     )
-  
+
   tibble(
     Variable = var_name,
-    median = median_results$median_q50 ,
-    median_LCI = median_results$median_q50_low ,
-    median_UCI = median_results$median_q50_upp,
+    mean = mean_results$mean,
+    mean_LCI = mean_results$mean_low,
+    mean_UCI = mean_results$mean_upp,
+    median = median_results$median_q50,
+    median_LCI = median_results$median_q50_low,
+    median_UCI = median_results$median_q50_upp
   )
 }
 ```
@@ -201,9 +211,10 @@ summarize_numeric <- function(var_name) {
 ```{r tables}
 # Tables -----------------------------------------------------------------------
 # Means
-numeric_vars <- c("hh_size")
+numeric_vars <- c("hh_size","mentalhealth","poor_phys_ment30")
 
-median_table <- map(numeric_vars, summarize_numeric) %>%
+
+numeric_table <- map(numeric_vars, summarize_numeric) %>%
   list_rbind() %>% 
   left_join(
     CNMI_CASPER_Codebook %>% 
@@ -212,9 +223,11 @@ median_table <- map(numeric_vars, summarize_numeric) %>%
   ) %>% 
   select(-Variable) %>% 
   relocate(`Item/Question`)
-median_table
 
+numeric_table
 
+table(casper_2026$mentalhealth)
+table(casper_2026$poor_phys_ment30)
 ```
 
 ```{r demog}
@@ -259,7 +272,8 @@ my_sheets <- list(
   "hh_profile_table"= hh_profile_table,
   "recovery_table"    = recovery_table,
   "preparedness_table" = preparedness_table,
-  "mental_health_table" = mental_health_table
+  "mental_health_table" = mental_health_table,
+  "numeric_table" = numeric_table
   #, "Lang_table" = lang_table
   )
 
@@ -272,4 +286,5 @@ saveRDS(hh_profile_table, file = here("data/hh_profile_table.rds"))
 saveRDS(recovery_table, file = here("data/recovery_table.rds"))
 saveRDS(preparedness_table, file = here("data/preparedness_table.rds"))
 saveRDS(mental_health_table, file = here("data/mental_health_table.rds"))
+saveRDS(numeric_table, file = here("data/numeric_table.rds"))
 ```

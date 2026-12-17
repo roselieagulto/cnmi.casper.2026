@@ -3,10 +3,13 @@ title: "1 Survey Analysis"
 author: "Roselie Agulto, Jamie Humphrey"
 date: "2026-12-01"
 output: html_document
+editor_options: 
+  markdown: 
+    wrap: sentence
 ---
+
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
-  echo = FALSE,
   error = FALSE,
   warning = FALSE,
   message = FALSE
@@ -16,9 +19,10 @@ knitr::opts_chunk$set(
 
 # 1 Survey Analysis
 
-The purpose of this file is to perform weighted analysis to output the frequencies, estimated HH, weighted percent, and confidence intervals for each variable.
+The purpose of this file is to perform weighted analysis on our data and to output the frequencies, estimated HH counts, weighted percent, and confidence intervals, and standard error for each variable.
 
-Start by loading relevant libraries. If any are not installed on your computer, you may need to install first (install.packages())
+Start by loading relevant libraries.
+If any are not installed on your computer, you may need to install first (install.packages())
 
 ```{r}
 # Install packages
@@ -32,6 +36,8 @@ library(readxl)
 
 ```
 
+# Load Data and Codebook
+
 ```{r}
 # Load data
 casper_2026 <- readRDS(here("data/casper_2026_weighted.rds"))
@@ -39,12 +45,55 @@ casper_2026 <- readRDS(here("data/casper_2026_weighted.rds"))
 #import codebook
 CNMI_CASPER_Codebook <- read_excel("CNMI_CASPER_Codebook.xlsx")
 
+```
+
+# Convert to surveyor design
+
+srvyr is a package that can apply analysis specifically to survey data.
+The following code utilizes the weights we calculated to find estimated HH counts, weighted percent, and confidence intervals, and standard error for each variable.
+
+This R code creates a **`srvyr` survey design object** named **`srv_design`** from your `casper_2026` dataset so that downstream functions (like `survey_total()` and `survey_mean()`) account for your survey's complex sampling structure rather than treating the data as a simple random sample.
+
+**How Each Argument Works**
+
+-   **`as_survey_design(...)`**: A `srvyr` wrapper around the `survey` package's `svydesign()` function that sets up your dataset for `dplyr`-style survey analysis.
+
+-   **`casper_2026`**: Your cleaned survey dataframe containing the individual household responses.
+
+-   **`ids = cluster`**: Specifies the **primary sampling unit (PSU)** or cluster variable.
+    In a standard two-stage CASPER survey (30 clusters \\(\\times \\) 7 interviews), households within the same cluster are often more similar to each other than to households in other clusters; telling R which cluster each respondent belongs to ensures standard errors and 95% confidence intervals are properly adjusted for clustering.
+
+-   **`weights = weight`**: Specifies the **sampling weight** column.
+    This tells R how many households in the target population each interviewed household represents, allowing functions like `survey_total()` to estimate population-wide household counts (`Estimated_HH`) and `survey_mean()` to compute unbiased population percentages.
+
+```{r}
 # Convert to srvyr design
 srv_design <- as_survey_design(casper_2026,
                                ids = cluster,
                                weights = weight)
 
-# First, identify all check all that apply questions
+```
+
+### Next we are categorizing questions by type
+
+We are categorizing question by type using the column 'Question type' from our codebook.
+The first part of this R code creates a character vector named **`select_all_vars`** containing all the standardized variable names from `CNMI_CASPER_Codebook` where the question type is `"Multiple Choice"`.
+
+**How It Works Step-by-Step**
+
+-   **`select_all_vars <- CNMI_CASPER_Codebook |>`**\
+    Takes your codebook dataframe (`CNMI_CASPER_Codebook`), passes it forward using the base R pipe (`|>`), and saves the final output into a new object called `select_all_vars`.
+
+-   **`filter(`**Question type **`== "Multiple Choice")`**\
+    Keeps only the rows in the codebook where the **`Question type`** column exactly equals `"Multiple Choice"`.
+    Backticks (`` ` ``) are used around `` `Question type` `` because the column name contains a space.
+
+-   **`pull(`**Rename Variable**`)`**\
+    Extracts the **`Rename Variable`** column from those filtered rows as a plain character vector (e.g., `c("var1", "var2", "var3")`) rather than a 1-column dataframe.
+
+```{r}
+# First, identify types of questions
+# Identify all check all that apply questions
 select_all_vars <- CNMI_CASPER_Codebook |>
   filter(`Question type` == "Multiple Choice") |>
   pull(`Rename Variable`)
@@ -63,35 +112,24 @@ free_response_vars <- CNMI_CASPER_Codebook |>
 binary_vars <- CNMI_CASPER_Codebook |>
   filter(`Question type` == "Binary") |>
   pull(`Rename Variable`)
+
 ```
 
 ## Functions for creating tables
 
-Creating a function allows you to apply the same procedure multiple times to different variables, without having to write it out each time. 
+Creating a function allows you to apply the same procedure multiple times to different variables, without having to write it out each time.
 
 This R function (summarize_factor) takes a single variable name (var_name), calculates unweighted counts and survey-weighted population estimates (totals, percentages, 95% confidence intervals, and standard errors) from srv_design, and attaches the corresponding question text and answer labels from CNMI_CASPER_Codebook.
 
 How It Works Step-by-Step
 
-1. Filter Missing Values (filter(!is.na(.data[[var_name]])))
-	• Looks inside your survey design object (srv_design) for the column specified by var_name and drops any rows where that variable is NA.
-	• If every row is NA (nrow(a) == 0), it stops early and returns NULL so the function doesn't crash when mapped over multiple variables.
-2. Group & Calculate Survey Statistics (group_by + summarize)
-	• Groups the data by each distinct response category in var_name.
-	• Frequency = n(): Counts the raw (unweighted) sample size in each category.
-	• Estimated_HH = round(survey_total(vartype = "var"), 0): Uses srvyr to estimate the total number of households in the population for each category, rounded to the nearest whole number. (Note: vartype = "var" computes an Estimated_HH_var column behind the scenes, which gets dropped later in select().)
-	• Percent = round(survey_mean(vartype = c("ci", "se"), na.rm = TRUE) * 100, 2): Calculates the weighted percentage for each category along with its 95% confidence interval (Percent_low, Percent_upp) and standard error (Percent_se), rounded to 2 decimal places.
-3. Standardize Columns (mutate + select)
-	• Creates a Variable column holding the variable name string and a Category column holding the response values.
-	• Reorders and keeps only the core summary columns (Variable, Category, Frequency, Estimated_HH, Percent, Percent_low, Percent_upp, Percent_se).
-	• Converts Category to character (as.character(Category)) so that when you combine results from numeric/integer variables and text variables later (e.g., with list_rbind()), their column types match.
-4. Attach Codebook Metadata (left_join + relocate)
-	• Joins CNMI_CASPER_Codebook by matching Variable to `Rename Variable` to bring in the full survey question (`Item/Question`) and formatted answer labels (`Rename Answers`).
-	• Moves `Item/Question` to the very first column.
-5. Overwrite Category Labels (case_when)
-	• For any variable in the select_all list, it replaces Category with the text from `Rename Answers`.
-	• For variables not in that select_all list, it keeps their original Category values, then drops the temporary `Rename Answers` column.
+1.  Filter Missing Values (filter(!is.na(.data[[var_name]]))) • Looks inside your survey design object (srv_design) for the column specified by var_name and drops any rows where that variable is NA. • If every row is NA (nrow(a) == 0), it stops early and returns NULL so the function doesn't crash when mapped over multiple variables.
+2.  Group & Calculate Survey Statistics (group_by + summarize) • Groups the data by each distinct response category in var_name. • Frequency = n(): Counts the raw (unweighted) sample size in each category. • Estimated_HH = round(survey_total(vartype = "var"), 0): Uses srvyr to estimate the total number of households in the population for each category, rounded to the nearest whole number. (Note: vartype = "var" computes an Estimated_HH_var column behind the scenes, which gets dropped later in select().) • Percent = round(survey_mean(vartype = c("ci", "se"), na.rm = TRUE) \* 100, 2): Calculates the weighted percentage for each category along with its 95% confidence interval (Percent_low, Percent_upp) and standard error (Percent_se), rounded to 2 decimal places.
+3.  Standardize Columns (mutate + select) • Creates a Variable column holding the variable name string and a Category column holding the response values. • Reorders and keeps only the core summary columns (Variable, Category, Frequency, Estimated_HH, Percent, Percent_low, Percent_upp, Percent_se). • Converts Category to character (as.character(Category)) so that when you combine results from numeric/integer variables and text variables later (e.g., with list_rbind()), their column types match.
+4.  Attach Codebook Metadata (left_join + relocate) • Joins CNMI_CASPER_Codebook by matching Variable to `Rename Variable` to bring in the full survey question (`Item/Question`) and formatted answer labels (`Rename Answers`). • Moves `Item/Question` to the very first column.
+5.  Overwrite Category Labels (case_when) • For any variable in the select_all list, it replaces Category with the text from `Rename Answers`. • For variables not in that select_all list, it keeps their original Category values, then drops the temporary `Rename Answers` column.
 
+The summarize_numeric function outputs median and confidence interval for numeric variables.
 
 ```{r}
 # Function for getting summaries of factors
@@ -228,8 +266,3 @@ saveRDS(recovery_table, file = here("data/recovery_table.rds"))
 saveRDS(preparedness_table, file = here("data/preparedness_table.rds"))
 saveRDS(mental_health_table, file = here("data/mental_health_table.rds"))
 ```
-
-
-
-
-

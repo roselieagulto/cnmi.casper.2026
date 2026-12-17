@@ -9,7 +9,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
 
 
-<meta name="author" content="Roselie Agulto" />
+<meta name="author" content="Roselie Agulto, Jamie Humphrey" />
 
 <meta name="date" content="2026-12-01" />
 
@@ -351,7 +351,7 @@ display: none;
 
 
 <h1 class="title toc-ignore">1 Survey Analysis</h1>
-<h4 class="author">Roselie Agulto</h4>
+<h4 class="author">Roselie Agulto, Jamie Humphrey</h4>
 <h4 class="date">2026-12-01</h4>
 
 </div>
@@ -359,86 +359,354 @@ display: none;
 
 <div id="survey-analysis" class="section level1">
 <h1>1 Survey Analysis</h1>
-<p>The purpose of this file is to tabulate the frequencies for the
-variables.</p>
+<p>The purpose of this file is to perform weighted analysis on our data
+and to output the frequencies, estimated HH counts, weighted percent,
+and confidence intervals, and standard error for each variable.</p>
+<p>Start by loading relevant libraries. If any are not installed on your
+computer, you may need to install first (install.packages())</p>
+<pre class="r"><code># Install packages
+
+# Load libraries
+library(here)
+library(openxlsx)
+library(srvyr)
+library(tidyverse)
+library(readxl)</code></pre>
+</div>
+<div id="load-data-and-codebook" class="section level1">
+<h1>Load Data and Codebook</h1>
+<pre class="r"><code># Load data
+casper_2026 &lt;- readRDS(here(&quot;data/casper_2026_weighted.rds&quot;))
+
+#import codebook
+CNMI_CASPER_Codebook &lt;- read_excel(&quot;CNMI_CASPER_Codebook.xlsx&quot;)</code></pre>
+</div>
+<div id="convert-to-surveyor-design" class="section level1">
+<h1>Convert to surveyor design</h1>
+<p>srvyr is a package that can apply analysis specifically to survey
+data. The following code utilizes the weights we calculated to find
+estimated HH counts, weighted percent, and confidence intervals, and
+standard error for each variable.</p>
+<p>This R code creates a <strong><code>srvyr</code> survey design
+object</strong> named <strong><code>srv_design</code></strong> from your
+<code>casper_2026</code> dataset so that downstream functions (like
+<code>survey_total()</code> and <code>survey_mean()</code>) account for
+your survey’s complex sampling structure rather than treating the data
+as a simple random sample.</p>
+<p><strong>How Each Argument Works</strong></p>
+<ul>
+<li><p><strong><code>as_survey_design(...)</code></strong>: A
+<code>srvyr</code> wrapper around the <code>survey</code> package’s
+<code>svydesign()</code> function that sets up your dataset for
+<code>dplyr</code>-style survey analysis.</p></li>
+<li><p><strong><code>casper_2026</code></strong>: Your cleaned survey
+dataframe containing the individual household responses.</p></li>
+<li><p><strong><code>ids = cluster</code></strong>: Specifies the
+<strong>primary sampling unit (PSU)</strong> or cluster variable. In a
+standard two-stage CASPER survey (30 clusters \(\times \) 7 interviews),
+households within the same cluster are often more similar to each other
+than to households in other clusters; telling R which cluster each
+respondent belongs to ensures standard errors and 95% confidence
+intervals are properly adjusted for clustering.</p></li>
+<li><p><strong><code>weights = weight</code></strong>: Specifies the
+<strong>sampling weight</strong> column. This tells R how many
+households in the target population each interviewed household
+represents, allowing functions like <code>survey_total()</code> to
+estimate population-wide household counts (<code>Estimated_HH</code>)
+and <code>survey_mean()</code> to compute unbiased population
+percentages.</p></li>
+</ul>
+<pre class="r"><code># Convert to srvyr design
+srv_design &lt;- as_survey_design(casper_2026,
+                               ids = cluster,
+                               weights = weight)</code></pre>
+<div id="next-we-are-categorizing-questions-by-type" class="section level3">
+<h3>Next we are categorizing questions by type</h3>
+<p>We are categorizing question by type using the column ‘Question type’
+from our codebook. The first part of this R code creates a character
+vector named <strong><code>select_all_vars</code></strong> containing
+all the standardized variable names from
+<code>CNMI_CASPER_Codebook</code> where the question type is
+<code>&quot;Multiple Choice&quot;</code>.</p>
+<p><strong>How It Works Step-by-Step</strong></p>
+<ul>
+<li><p><strong><code>select_all_vars &lt;- CNMI_CASPER_Codebook |&gt;</code></strong><br />
+Takes your codebook dataframe (<code>CNMI_CASPER_Codebook</code>),
+passes it forward using the base R pipe (<code>|&gt;</code>), and saves
+the final output into a new object called
+<code>select_all_vars</code>.</p></li>
+<li><p><strong><code>filter(</code></strong>Question type
+<strong><code>== &quot;Multiple Choice&quot;)</code></strong><br />
+Keeps only the rows in the codebook where the
+<strong><code>Question type</code></strong> column exactly equals
+<code>&quot;Multiple Choice&quot;</code>. Backticks (<code>`</code>) are used
+around <code>`Question type`</code> because the column name contains a
+space.</p></li>
+<li><p><strong><code>pull(</code></strong>Rename
+Variable<strong><code>)</code></strong><br />
+Extracts the <strong><code>Rename Variable</code></strong> column from
+those filtered rows as a plain character vector (e.g.,
+<code>c(&quot;var1&quot;, &quot;var2&quot;, &quot;var3&quot;)</code>) rather than a 1-column
+dataframe.</p></li>
+</ul>
+<pre class="r"><code># First, identify types of questions
+# Identify all check all that apply questions
+select_all_vars &lt;- CNMI_CASPER_Codebook |&gt;
+  filter(`Question type` == &quot;Multiple Choice&quot;) |&gt;
+  pull(`Rename Variable`)
+
+# Identify all single select questions
+select_one_vars &lt;- CNMI_CASPER_Codebook |&gt;
+  filter(`Question type` == &quot;Single Choice&quot;) |&gt;
+  pull(`Rename Variable`)
+
+# Identify all free text
+free_response_vars &lt;- CNMI_CASPER_Codebook |&gt;
+  filter(`Question type` == &quot;Free text response&quot;) |&gt;
+  pull(`Rename Variable`)
+
+# Identify all binary
+binary_vars &lt;- CNMI_CASPER_Codebook |&gt;
+  filter(`Question type` == &quot;Binary&quot;) |&gt;
+  pull(`Rename Variable`)</code></pre>
+</div>
 <div id="functions-for-creating-tables" class="section level2">
 <h2>Functions for creating tables</h2>
+<p>Creating a function allows you to apply the same procedure multiple
+times to different variables, without having to write it out each
+time.</p>
+<p>This R function (summarize_factor) takes a single variable name
+(var_name), calculates unweighted counts and survey-weighted population
+estimates (totals, percentages, 95% confidence intervals, and standard
+errors) from srv_design, and attaches the corresponding question text
+and answer labels from CNMI_CASPER_Codebook.</p>
+<p>How It Works Step-by-Step</p>
+<ol style="list-style-type: decimal">
+<li>Filter Missing Values (filter(!is.na(.data[[var_name]]))) • Looks
+inside your survey design object (srv_design) for the column specified
+by var_name and drops any rows where that variable is NA. • If every row
+is NA (nrow(a) == 0), it stops early and returns NULL so the function
+doesn’t crash when mapped over multiple variables.</li>
+<li>Group &amp; Calculate Survey Statistics (group_by + summarize) •
+Groups the data by each distinct response category in var_name. •
+Frequency = n(): Counts the raw (unweighted) sample size in each
+category. • Estimated_HH = round(survey_total(vartype = “var”), 0): Uses
+srvyr to estimate the total number of households in the population for
+each category, rounded to the nearest whole number. (Note: vartype =
+“var” computes an Estimated_HH_var column behind the scenes, which gets
+dropped later in select().) • Percent = round(survey_mean(vartype =
+c(“ci”, “se”), na.rm = TRUE) * 100, 2): Calculates the weighted
+percentage for each category along with its 95% confidence interval
+(Percent_low, Percent_upp) and standard error (Percent_se), rounded to 2
+decimal places.</li>
+<li>Standardize Columns (mutate + select) • Creates a Variable column
+holding the variable name string and a Category column holding the
+response values. • Reorders and keeps only the core summary columns
+(Variable, Category, Frequency, Estimated_HH, Percent, Percent_low,
+Percent_upp, Percent_se). • Converts Category to character
+(as.character(Category)) so that when you combine results from
+numeric/integer variables and text variables later (e.g., with
+list_rbind()), their column types match.</li>
+<li>Attach Codebook Metadata (left_join + relocate) • Joins
+CNMI_CASPER_Codebook by matching Variable to
+<code>Rename Variable</code> to bring in the full survey question
+(<code>Item/Question</code>) and formatted answer labels
+(<code>Rename Answers</code>). • Moves <code>Item/Question</code> to the
+very first column.</li>
+<li>Overwrite Category Labels (case_when) • For any variable in the
+select_all list, it replaces Category with the text from
+<code>Rename Answers</code>. • For variables not in that select_all
+list, it keeps their original Category values, then drops the temporary
+<code>Rename Answers</code> column.</li>
+</ol>
+<p>The summarize_numeric function outputs median and confidence interval
+for numeric variables.</p>
+<pre class="r"><code># Function for getting summaries of factors
+# NOTE: Can only accept 1 variable at a time
+summarize_factor &lt;- function(var_name) {
+  
+  # TODO: Consider keeping NA&#39;s, why are we removing?
+  a &lt;- srv_design %&gt;%
+    # .data[[demo_vars]] tells R to look in the data for a column name, in this case, from the list demo_vars and drops missing
+    filter(!is.na(.data[[var_name]]))
+  
+  # Break if all data are NA
+  if(nrow(a)==0) return(NULL)
+  
+  a %&gt;%
+    # grouping by values in each variable
+    group_by(.data[[var_name]]) %&gt;%
+    summarize(
+      # count of responses for each variable
+      Frequency = n(),
+      Estimated_HH = round(survey_total(vartype = &quot;var&quot;), 0),
+      # Calculates the weighted percentage of the population that falls into this category
+      # The vartype = &quot;ci&quot; tells R to automatically calculate the 95% CIs
+      Percent = round(survey_mean(vartype = c(&quot;ci&quot;, &quot;se&quot;), na.rm = TRUE) * 100, 2)) %&gt;%
+    # lists var_names in a column called category
+    mutate(Variable = var_name, Category = .data[[var_name]]) %&gt;%
+    select(Variable, Category, Frequency, Estimated_HH, Percent, Percent_low, Percent_upp, Percent_se) %&gt;% 
+    mutate(Category = as.character(Category)) %&gt;% 
+    
+    #add in questions for each response
+    left_join(
+    CNMI_CASPER_Codebook %&gt;% 
+    select(`Rename Variable`, `Item/Question`, `Rename Answers`),
+    by = join_by(Variable == `Rename Variable`)
+  ) %&gt;% 
+  relocate(`Item/Question`) %&gt;% 
+    
+    #need to drop no for binary variables
+    filter(!(Variable %in% binary_vars &amp; Category == &quot;No&quot;)) %&gt;% 
+    
+    # define final answer column for bindary variables as answer selection
+    mutate(Category = case_when(
+      Variable %in% binary_vars ~ `Rename Answers`,
+      TRUE ~ Category
+    )) %&gt;% 
+    select(-`Rename Answers`)
+}
+
+# Function for getting summaries of numerics
+summarize_numeric &lt;- function(var_name) {
+  median_results &lt;- srv_design %&gt;%
+    summarize(
+      median = survey_quantile(.data[[var_name]], quantiles = 0.5, na.rm = FALSE, vartype = &quot;ci&quot;)
+    )
+  
+  tibble(
+    Variable = var_name,
+    median = median_results$median_q50 ,
+    median_LCI = median_results$median_q50_low ,
+    median_UCI = median_results$median_q50_upp,
+  )
+}</code></pre>
 </div>
 <div id="tables" class="section level2">
 <h2>Tables</h2>
+<pre class="r"><code># Tables -----------------------------------------------------------------------
+# Means
+numeric_vars &lt;- c(&quot;hh_size&quot;)
+
+median_table &lt;- map(numeric_vars, summarize_numeric) %&gt;%
+  list_rbind() %&gt;% 
+  left_join(
+    CNMI_CASPER_Codebook %&gt;% 
+    select(`Rename Variable`, `Item/Question`),
+    by = join_by(Variable == `Rename Variable`)
+  ) %&gt;% 
+  select(-Variable) %&gt;% 
+  relocate(`Item/Question`)
+median_table</code></pre>
 <pre><code>## # A tibble: 1 × 4
 ##   `Item/Question`                                   median median_LCI median_UCI
 ##   &lt;chr&gt;                                              &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;
 ## 1 Q1. How many people currently live in your house…      3          3          4</code></pre>
-<pre><code>## # A tibble: 64 × 9
-##    `Item/Question` Variable  Category Frequency Estimated_HH Percent Percent_low
-##    &lt;chr&gt;           &lt;chr&gt;     &lt;chr&gt;        &lt;int&gt;        &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt;
-##  1 &lt;NA&gt;            evac_oth… No need…         1          134   42.9      -409.  
-##  2 &lt;NA&gt;            evac_oth… Stuck i…         1          179   57.1      -394.  
-##  3 &lt;NA&gt;            hh_lt2yr  0               82        15384   92.3        87.8 
-##  4 &lt;NA&gt;            hh_lt2yr  1                8         1078    6.47        2.29
-##  5 &lt;NA&gt;            hh_lt2yr  2                2          205    1.23       -0.57
-##  6 &lt;NA&gt;            hh_2to17… 0               48         9169   55.0        43.6 
-##  7 &lt;NA&gt;            hh_2to17… 1               23         3705   22.2        12.7 
-##  8 &lt;NA&gt;            hh_2to17… 2               13         2144   12.9         4.18
-##  9 &lt;NA&gt;            hh_2to17… 3                6         1261    7.57        0.42
-## 10 &lt;NA&gt;            hh_2to17… 4                1          269    1.61       -1.84
-## # ℹ 54 more rows
-## # ℹ 2 more variables: Percent_upp &lt;dbl&gt;, Percent_se &lt;dbl&gt;</code></pre>
-<pre><code>## # A tibble: 183 × 9
+<pre class="r"><code># Household Profile -----------------------------------------------------------------
+# List of hh profile variables to summarize
+hh_profile_vars &lt;- names(casper_2026[60:84])
+
+hh_profile_table &lt;- map(hh_profile_vars, summarize_factor) %&gt;%
+  list_rbind()
+
+hh_profile_table</code></pre>
+<pre><code>## # A tibble: 25 × 9
 ##    `Item/Question`  Variable Category Frequency Estimated_HH Percent Percent_low
 ##    &lt;chr&gt;            &lt;chr&gt;    &lt;chr&gt;        &lt;int&gt;        &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt;
-##  1 R1. Did anyone … evac     Yes — b…        18         2876   17.3         7.41
-##  2 R1. Did anyone … evac     Yes — a…         6          822    4.93        0.34
-##  3 R1. Did anyone … evac     Yes — b…         7         1243    7.46        0.11
-##  4 R1. Did anyone … evac     No              61        11727   70.4        58.8 
-##  5 Q5. Does anyone… needs_n… No              49         8495   51.0        35.0 
-##  6 Q5. Does anyone… needs_n… Yes             43         8172   49.0        33.1 
-##  7 R2. If anyone i… no_evac… No              92        16667  100         100   
-##  8 R2. If anyone i… no_evac… No              49         9871   59.2        45.4 
-##  9 R2. If anyone i… no_evac… Yes             43         6796   40.8        27.0 
-## 10 R2. If anyone i… no_evac… No              89        16318   97.9        95.5 
-## # ℹ 173 more rows
+##  1 Q3. What langua… english  English        134        15936   87.2        80.1 
+##  2 Q3. What langua… chamorro Chamorro        70         7717   42.2        32.1 
+##  3 Q3. What langua… carolin… Carolin…        15         1423    7.78        2.67
+##  4 Q3. What langua… filipino Filipino        36         4804   26.3        17.7 
+##  5 Q3. What langua… languag… Other           25         3116   17.0         6.54
+##  6 Q4. Does anyone… disabil… Difficu…        13         1573    8.61        2.51
+##  7 Q4. Does anyone… disabil… Difficu…        10          972    5.32        1.58
+##  8 Q4. Does anyone… disabil… Difficu…        26         2891   15.8         8.46
+##  9 Q4. Does anyone… disabil… Difficu…        11         1123    6.15        1.56
+## 10 Q4. Does anyone… disabil… Difficu…         6          575    3.14        0.58
+## # ℹ 15 more rows
 ## # ℹ 2 more variables: Percent_upp &lt;dbl&gt;, Percent_se &lt;dbl&gt;</code></pre>
-<pre><code>## # A tibble: 57 × 9
+<pre class="r"><code># Recovery questions
+recovery_vars &lt;- c(&quot;evac&quot;,names(casper_2026[88:102]),names(casper_2026[103:114]),&quot;mold&quot;,&quot;mold_current&quot;,names(casper_2026[115:133]),&quot;generator&quot;,names(casper_2026[134:141]),&quot;carbon_monoxide&quot;,names(casper_2026[142:153]),&quot;medcare&quot;,names(casper_2026[154:179]),&quot;finan&quot;,names(casper_2026[180:186]))
+                   
+recovery_table &lt;- map(recovery_vars, summarize_factor) %&gt;%
+  list_rbind() 
+recovery_table</code></pre>
+<pre><code>## # A tibble: 108 × 9
 ##    `Item/Question`  Variable Category Frequency Estimated_HH Percent Percent_low
 ##    &lt;chr&gt;            &lt;chr&gt;    &lt;chr&gt;        &lt;int&gt;        &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt;
-##  1 P1. Does your h… supplyk… Yes             75        13681   83.4        75.4 
-##  2 P1. Does your h… supplyk… No              16         2717   16.6         8.5 
-##  3 P2. If your wat… water3d… No stor…         3          303    1.82       -0.93
-##  4 P2. If your wat… water3d… Less th…        12         1992   12.0         1.39
-##  5 P2. If your wat… water3d… 3-6 days        30         5856   35.1        17.3 
-##  6 P2. If your wat… water3d… 7 days …        44         8032   48.2        29.7 
-##  7 P2. If your wat… water3d… DK               3          484    2.91       -0.19
-##  8 P3. About how m… food3da… No none…         4          519    3.11        0.02
-##  9 P3. About how m… food3da… Less th…         9         1607    9.64        1.62
-## 10 P3. About how m… food3da… 3-6 days        27         4810   28.9        18.3 
-## # ℹ 47 more rows
+##  1 R1. Did anyone … evac     Yes — b…        28         3497   19.1        10.5 
+##  2 R1. Did anyone … evac     Yes — a…        11         1301    7.11        3.01
+##  3 R1. Did anyone … evac     Yes — b…         8          830    4.54        1.12
+##  4 R1. Did anyone … evac     No             105        12652   69.2        59.1 
+##  5 R2. If anyone i… no_evac… Did not…         1          215    1.18       -1.25
+##  6 R2. If anyone i… no_evac… Roads d…         8          983    5.38        0.46
+##  7 R2. If anyone i… no_evac… Transpo…         2          172    0.94       -0.43
+##  8 R2. If anyone i… no_evac… Needed …         3          314    1.72       -0.88
+##  9 R2. If anyone i… no_evac… Needed …         5          737    4.03        0.56
+## 10 R2. If anyone i… no_evac… Concern…        11         1439    7.87        1.27
+## # ℹ 98 more rows
 ## # ℹ 2 more variables: Percent_upp &lt;dbl&gt;, Percent_se &lt;dbl&gt;</code></pre>
-<pre><code>## # A tibble: 20 × 9
+<pre class="r"><code># Preparedness for next emergency
+preparedness_vars &lt;- names(casper_2026[c(43:46,187:195,49,196:203)])
+
+preparedness_table &lt;- map(preparedness_vars, summarize_factor) %&gt;%
+  list_rbind() 
+preparedness_table</code></pre>
+<pre><code>## # A tibble: 32 × 9
 ##    `Item/Question`  Variable Category Frequency Estimated_HH Percent Percent_low
 ##    &lt;chr&gt;            &lt;chr&gt;    &lt;chr&gt;        &lt;int&gt;        &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt;
-##  1 I1a. Over the l… interest Not at …        43         8491   51.0        34.2 
-##  2 I1a. Over the l… interest Several…        31         4965   29.8        15.6 
-##  3 I1a. Over the l… interest More th…         5         1628    9.77       -3.98
-##  4 I1a. Over the l… interest Nearly …        10         1221    7.32        0.67
-##  5 I1a. Over the l… interest DK               3          361    2.17       -0.42
-##  6 I1b. Over the l… depress… Not at …        60        11950   71.7        59.6 
-##  7 I1b. Over the l… depress… Several…        24         3492   21.0         8.35
-##  8 I1b. Over the l… depress… More th…         3          550    3.3        -2.26
-##  9 I1b. Over the l… depress… Nearly …         3          433    2.6        -0.36
-## 10 I1b. Over the l… depress… DK               2          242    1.45       -0.75
-## 11 I2a. Over the l… nervous  Not at …        60        10510   63.1        49.7 
-## 12 I2a. Over the l… nervous  Several…        22         4352   26.1        12.6 
-## 13 I2a. Over the l… nervous  More th…         4          666    4          -1.58
-## 14 I2a. Over the l… nervous  Nearly …         3          332    1.99       -0.29
-## 15 I2a. Over the l… nervous  DK               3          806    4.84       -2.31
-## 16 I2b. Over the l… worry    Not at …        58        10716   64.3        49.4 
-## 17 I2b. Over the l… worry    Several…        24         4487   26.9        11.6 
-## 18 I2b. Over the l… worry    More th…         3          619    3.71       -0.65
-## 19 I2b. Over the l… worry    Nearly …         5          603    3.62       -0.07
-## 20 I2b. Over the l… worry    REF              2          242    1.45       -0.75
+##  1 P1. Does your h… supplyk… Yes            128        15547   86.1        80.7 
+##  2 P1. Does your h… supplyk… No              22         2518   13.9         8.55
+##  3 P2. If your wat… water3d… No stor…         4          350    1.91       -0.44
+##  4 P2. If your wat… water3d… Less th…        20         2373   13.0         3.82
+##  5 P2. If your wat… water3d… 3-6 days        52         6814   37.3        23.6 
+##  6 P2. If your wat… water3d… 7 days …        72         8311   45.5        33.1 
+##  7 P2. If your wat… water3d… DK               4          432    2.36       -0.25
+##  8 P3. About how m… food3da… No none…         4          401    2.2         0.07
+##  9 P3. About how m… food3da… Less th…        15         2243   12.3         6.13
+## 10 P3. About how m… food3da… 3-6 days        42         5089   27.8        19.1 
+## # ℹ 22 more rows
 ## # ℹ 2 more variables: Percent_upp &lt;dbl&gt;, Percent_se &lt;dbl&gt;</code></pre>
+<pre class="r"><code># Mental Health
+mental_health_vars &lt;- names(casper_2026[52:55])
+
+mental_health_table &lt;- map(mental_health_vars, summarize_factor) %&gt;%
+  list_rbind() 
+mental_health_table</code></pre>
+<pre><code>## # A tibble: 21 × 9
+##    `Item/Question`  Variable Category Frequency Estimated_HH Percent Percent_low
+##    &lt;chr&gt;            &lt;chr&gt;    &lt;chr&gt;        &lt;int&gt;        &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt;
+##  1 I1a. Over the l… interest Not at …        74         9841   53.8        42.9 
+##  2 I1a. Over the l… interest Several…        49         5485   30.0        21.2 
+##  3 I1a. Over the l… interest More th…         7          822    4.5         0.53
+##  4 I1a. Over the l… interest Nearly …        16         1609    8.8         4.17
+##  5 I1a. Over the l… interest DK               6          523    2.86        0.47
+##  6 I1b. Over the l… depress… Not at …        95        12112   66.3        57.3 
+##  7 I1b. Over the l… depress… Several…        43         4713   25.8        16.4 
+##  8 I1b. Over the l… depress… More th…         5          528    2.89        0.03
+##  9 I1b. Over the l… depress… Nearly …         7          760    4.16        1.5 
+## 10 I1b. Over the l… depress… DK               2          166    0.91       -0.46
+## # ℹ 11 more rows
+## # ℹ 2 more variables: Percent_upp &lt;dbl&gt;, Percent_se &lt;dbl&gt;</code></pre>
+<pre class="r"><code>#combine tables into one with each on a different sheet
+# 1. Put your individual summary tables into a named list
+my_sheets &lt;- list(
+  &quot;hh_profile_table&quot;= hh_profile_table,
+  &quot;recovery_table&quot;    = recovery_table,
+  &quot;preparedness_table&quot; = preparedness_table,
+  &quot;mental_health_table&quot; = mental_health_table
+  #, &quot;Lang_table&quot; = lang_table
+  )
+
+# 2. Export them all into one file with different sheets
+write.xlsx(my_sheets, file = &quot;data/CASPER_2026_data_tables.xlsx&quot;)
+
+# Export tables ----------------------------------------------------------------
+# saveRDS(srv_design, file = here(&quot;data/srv_design.rds&quot;))
+saveRDS(hh_profile_table, file = here(&quot;data/hh_profile_table.rds&quot;))
+saveRDS(recovery_table, file = here(&quot;data/recovery_table.rds&quot;))
+saveRDS(preparedness_table, file = here(&quot;data/preparedness_table.rds&quot;))
+saveRDS(mental_health_table, file = here(&quot;data/mental_health_table.rds&quot;))</code></pre>
 </div>
 </div>
 

@@ -253,7 +253,7 @@ recovery_table
 colnames(casper_2026)
 
 # Preparedness for next emergency
-preparedness_vars <- names(casper_2026[c(43:46,187:195,49,196:203)])
+preparedness_vars <- names(casper_2026[c(43:46,184:192,49,193:203)])
 
 preparedness_table <- map(preparedness_vars, summarize_factor) %>%
   list_rbind() 

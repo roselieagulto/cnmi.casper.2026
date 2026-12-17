@@ -95,6 +95,9 @@ library(tidyverse)
 library(here)
 library(dplyr)
 library(readxl)
+library(purrr)
+library(ggplot2)
+library(stringr)
 
 # Load data
 casper_2026 <- readRDS(here("data/casper_2026_weighted.rds"))
@@ -251,4 +254,5 @@ tbl_ment %>%
   column_spec(5, extra_css = "white-space: nowrap;")%>% 
   row_spec(0:20, extra_css = "border-bottom: 1px solid black;")
 ```
+
 

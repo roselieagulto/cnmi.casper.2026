@@ -277,6 +277,8 @@ my_sheets <- list(
   #, "Lang_table" = lang_table
   )
 
+print(my_sheets)
+
 # 2. Export them all into one file with different sheets
 write.xlsx(my_sheets, file = "data/CASPER_2026_data_tables.xlsx")
 

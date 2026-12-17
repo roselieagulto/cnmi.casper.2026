@@ -46,6 +46,7 @@ First, ensure the working directory is the location where this document exists. 
 # Load the CSV raw data and name it 
 casperraw_data <- read_csv("data/form-1__rapid-needs-assessment-cnmi-post-typhoon-recover.csv")
 
+
 #import codebook
 CNMI_CASPER_Codebook <- read_excel("CNMI_CASPER_Codebook.xlsx")
 
@@ -92,6 +93,7 @@ casper_rename <- casperraw_data |>
       ifelse(!is.na(matched) & matched != "", matched, col_names)
     }
   )
+
 
 # Review the variables that was renamed (double check to see if any were missed and still have the old naming format)
 names(casper_rename)
@@ -227,6 +229,8 @@ binary_vars <- CNMI_CASPER_Codebook |>
 # keeping this code for now but can be improved below
 ###
 
+table(casper_datatype$mold_barriers)
+
 casper_cat <- casper_datatype %>%
   mutate(
  
@@ -311,7 +315,7 @@ casper_cat <- casper_datatype %>%
     mold_allergies = ifelse(grepl("Allergies", mold_barriers), "Yes", "No"),
     mold_dont_know_how = ifelse(grepl("Don't know how", mold_barriers), "Yes", "No"), 
     mold_time = ifelse(grepl("Time", mold_barriers), "Yes", "No"),
-    mold_no_difficulties = ifelse(grepl("No difficulties", mold_barriers), "Yes", "No"),
+    mold_no_difficulties = ifelse(grepl("No Difficulties", mold_barriers), "Yes", "No"),
     mold_other = ifelse(grepl("Other", mold_barriers), "Yes", "No"), 
     mold_dk =  ifelse(grepl("DK", mold_barriers), "Yes", "No"), 
     mold_ref =  ifelse(grepl("REF", mold_barriers), "Yes", "No"), 
@@ -455,6 +459,7 @@ casper_cat <- casper_datatype %>%
     
   experience_ref = ifelse(grepl("REF", prep), "Yes", "No"))
 
+
 ```
 
 ## Order factor variables
@@ -556,6 +561,7 @@ casper_factor <- casper_factor %>%
                  "DK",
                  "REF")))
 
+
 ```
 
 ## Survey weighting
@@ -595,6 +601,7 @@ casper_weighted <- casper_factor  %>%
 # check that the weights add up to the total number of HH in sampling frame (18280)
 sum(casper_weighted$weight, na.rm = TRUE)
 
+
 ```
 
 ### If each cluster is only chose once, you can use this simplified code:
@@ -612,4 +619,6 @@ After prepping the data for the next step for analysis, you will need to save th
 ```{r}
 # Save the data as an RDS file
 saveRDS(casper_weighted,"data/casper_2026_weighted.rds")
+
+
 ```

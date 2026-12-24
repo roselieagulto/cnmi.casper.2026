@@ -36,6 +36,7 @@ library(tidyverse)
 library(lubridate) 
 library(readr)
 library(readxl)
+library(openxlsx)
 ```
 
 ## Load data
@@ -138,7 +139,7 @@ casper_datatype <- casper_rename %>%
     disability_other_text = as.character(disability_other_text),
     needs = as.character(needs),
     evac_reason = as.character(evac_reason),
-    evac_other_text = as.character(no_evac_other_text),
+    no_evac_other_text = as.character(no_evac_other_text),
     safety_other_text = as.character(safety_other_text),
     mold_barriers = as.character(mold_barriers),
     mold_other_text = as.character(mold_other_text),
@@ -223,7 +224,6 @@ free_response_vars <- CNMI_CASPER_Codebook |>
 binary_vars <- CNMI_CASPER_Codebook |>
   filter(`Question type` == "Binary") |>
   pull(`Rename Variable`)
-
 
 ###
 # keeping this code for now but can be improved below
@@ -462,6 +462,71 @@ casper_cat <- casper_datatype %>%
 
 ```
 
+
+## Manual data cleaning
+
+```{r}
+#recategorize any response in the other cateogry if they fit into an existing category
+other_vars<- c("mold_other_text","prep_other_text","finan_other_text","info_other_text","safety_other_text","bupelec_other_text","medcare_other_text","no_evac_other_text","language_other_text","generator_other_text","disability_other_text")
+
+lapply(casper_cat[other_vars], unique) #look at responses for each variable
+
+#cleaning
+casper_others<-casper_cat %>% 
+mutate(
+  # 1. Assign Yes to finantype_lost_income
+  finantype_lost_income = if_else(
+    str_detect(finan_other_text, "Did not work"), "Yes",finantype_lost_income,missing = finantype_lost_income),
+
+  # 2. Erase the entry from finan_other_text by setting it to NA
+  finan_other_text = if_else(
+    str_detect(finan_other_text, "Did not work"),NA_character_, finan_other_text),
+  
+  
+  ######### code not working #############3
+  
+  
+  # 1. Assign Yes to info_family
+  info_family = if_else(
+    str_detect(info_other_text,"Neighbors"), "Yes",info_family,missing=info_family),
+  
+  # 2. Erase entry from info_other_text
+    info_other_text = if_else(
+    str_detect(info_other_text,"Neighbors"),NA_character_, info_other_text),
+  
+    # 1. Assign Yes to unsafe_struct_damage
+  unsafe_struct_damage = if_else(
+    str_detect(safety_other_text, "Damage doors"), "Yes",unsafe_struct_damage,missing=unsafe_struct_damage),
+  
+  # 2. Erase entry from safety_other_text
+    safety_other_text = if_else(
+    str_detect(safety_other_text, "Damage doors"),NA_character_, safety_other_text),
+
+)
+
+# can do more cleaning here
+
+# checking my work
+
+table(casper_cat$unsafe_struct_damage)
+table(casper_others$info_family)
+table(casper_cat$info_other_text)
+
+
+######### This code works fine #########
+
+qual_tables<-other_vars %>% 
+  set_names() %>%  #uses variable names as the excel sheet names
+  map(\(v) {
+    casper_others %>% 
+      count(.data[[v]], name = "Count") %>% 
+      rename(Value = 1) 
+  })
+
+# 2. Export into excel workbook
+write.xlsx(qual_tables, file = "data/CASPER_2026_qual_data_tables.xlsx")
+```
+
 ## Order factor variables
 
 Ordering factor variables sets the order in which categorical responses appear in tables, graphs, and analyses. This ensures that response options are displayed in a logical order rather than alphabetically.
@@ -584,7 +649,7 @@ n_clusters <- 34
 # for those selected twice weight = total households / (30 x (surveys completed /2))
 # for those selected three times weight = total / (30 x (surveys compelted /  3))
 
-casper_weighted <- casper_factor  %>%
+casper_weighted <- casper_others  %>%
   add_count(cluster, name = "completed") %>% 
   mutate(
     weight = case_when(
